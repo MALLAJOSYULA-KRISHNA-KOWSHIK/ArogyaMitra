@@ -1,6 +1,6 @@
-# 🎙️ SehatSetu Voice Navigation Interface
+# 🎙️ ArogyaMitra Voice Navigation Interface
 
-The Voice Navigation feature in SehatSetu allows rural and remote users, especially those with limited digital literacy or physical impairments, to navigate the platform, find hospitals, and book appointments entirely hands-free. This system is natively integrated with our multi-lingual support, allowing users to speak in their native languages (e.g., Hindi, Telugu, English) and receive a localized voice response.
+The Voice Navigation feature in ArogyaMitra allows rural and remote users, especially those with limited digital literacy or physical impairments, to navigate the platform, find hospitals, and book appointments entirely hands-free. This system is natively integrated with our multi-lingual support, allowing users to speak in their native languages (e.g., Hindi, Telugu, English) and receive a localized voice response.
 
 ## 🏗️ Architecture Overview
 

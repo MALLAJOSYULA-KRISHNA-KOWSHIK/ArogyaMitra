@@ -11,9 +11,11 @@ class UserProfileBase(BaseModel):
     district: str
     state: str
     preferred_language: str = "en"
+    blood_group: Optional[str] = None
+    profile_picture: Optional[str] = None
 
 class UserProfileCreate(UserProfileBase):
-    pass
+    face_image: Optional[str] = None  # Live captured image for Face Login update
 
 class UserProfileResponse(UserProfileBase):
     id: str
@@ -28,10 +30,15 @@ class UserCreate(BaseModel):
     email: Optional[EmailStr] = None
     role: Role = Role.PATIENT
     profile: UserProfileCreate
+    face_image: Optional[str] = None  # Base64 image string
 
 class UserLogin(BaseModel):
     phone_number: str
     password: str
+
+class FaceLoginRequest(BaseModel):
+    phone_number: str
+    face_image: str  # Base64 image string
 
 class QRLoginRequest(BaseModel):
     token: str

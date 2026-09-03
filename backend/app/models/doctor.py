@@ -18,3 +18,4 @@ class Doctor(Base):
     availability_status = Column(String, default="Unknown") # "Available", "Busy", "Offline", "Unknown"
 
     facility = relationship("HealthcareFacility", back_populates="doctors")
+    live_status = relationship("DoctorLiveStatus", back_populates="doctor", uselist=False)

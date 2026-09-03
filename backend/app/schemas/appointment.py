@@ -23,11 +23,19 @@ class AppointmentUpdate(BaseModel):
 class AppointmentDecline(BaseModel):
     decline_reason: str
 
+class ReappointmentCreate(BaseModel):
+    reappointment_date: date
+    reappointment_time: time
+    reappointment_note: Optional[str] = "Follow-up health checkup"
+
 class AppointmentResponse(AppointmentBase):
     id: str
     user_id: str
     status: AppointmentStatus
     decline_reason: Optional[str] = None
+    parent_appointment_id: Optional[str] = None
+    is_reappointment: Optional[bool] = False
+    reappointment_note: Optional[str] = None
     created_at: datetime
     updated_at: datetime
     doctor: Optional[DoctorResponse] = None

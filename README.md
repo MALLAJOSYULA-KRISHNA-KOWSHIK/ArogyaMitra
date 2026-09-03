@@ -1,10 +1,10 @@
-# SehatSetu
+# ArogyaMitra
 
 **"Healthcare guidance, closer to you."**
 
-SehatSetu is a comprehensive, non-diagnostic digital healthcare assistance platform designed primarily to serve rural and remote populations. The platform breaks down traditional barriers to healthcare access by providing essential health information, locating nearby medical facilities, managing appointments, setting health reminders, and offering immediate access to emergency contacts. 
+ArogyaMitra is a comprehensive, non-diagnostic digital healthcare assistance platform designed primarily to serve rural and remote populations. The platform breaks down traditional barriers to healthcare access by providing essential health information, locating nearby medical facilities, managing appointments, setting health reminders, and offering immediate access to emergency contacts. 
 
-To bridge the digital literacy gap, SehatSetu natively integrates **Multilingual Support** and a **Voice Navigation Interface**, ensuring that technology serves as an enabler rather than an obstacle for users of all backgrounds.
+To bridge the digital literacy gap, ArogyaMitra natively integrates **Multilingual Support** and a **Voice Navigation Interface**, ensuring that technology serves as an enabler rather than an obstacle for users of all backgrounds.
 
 ---
 
@@ -17,14 +17,14 @@ Built with inclusivity in mind, the platform uses `i18next` and `react-i18next` 
 - **Context-Aware:** Translations adapt to user context, ensuring that medical terms and UI elements are clearly understood by rural users.
 
 ### 🎙️ Voice Navigation Interface
-To assist users with limited digital literacy or physical impairments, SehatSetu includes an integrated voice assistant.
+To assist users with limited digital literacy or physical impairments, ArogyaMitra includes an integrated voice assistant.
 - **Browser-Based Speech Recognition:** Allows users to navigate the app, search for hospitals, or query basic health info using their voice.
 - **Hands-Free Access:** Critical for users who may struggle with typing on mobile devices.
 - **Seamless Integration:** Works synchronously with the multilingual features, understanding localized inputs.
 
 ### 🏥 Healthcare Locator (Find Care)
 - **Geospatial Search:** Interactive maps powered by `react-leaflet` to visualize nearby hospitals, clinics, and pharmacies.
-- **Robust Data Integration:** Merges verified SehatSetu partner facilities with live data via **LeapLeaf OpenSatellite API**.
+- **Robust Data Integration:** Merges verified ArogyaMitra partner facilities with live data via **LeapLeaf OpenSatellite API**.
 - **Offline Resilience:** Employs exponential backoff and fallback to the **Overpass API (OpenStreetMap)** to guarantee high availability even during API disruptions.
 
 ### 📅 Appointments & Records
@@ -132,7 +132,7 @@ The backend seeding script (`seed_db.py`) automatically generates the following 
 ## 🌍 External Integrations Configuration
 
 ### LeapLeaf OpenSatellite API (Find Care)
-SehatSetu integrates with the LeapLeaf API to fetch live healthcare Points of Interest (POIs). Configure the integration by setting the following in `backend/.env`:
+ArogyaMitra integrates with the LeapLeaf API to fetch live healthcare Points of Interest (POIs). Configure the integration by setting the following in `backend/.env`:
 ```ini
 LEAPLEAF_API_KEY=your_api_key_here
 LEAPLEAF_BASE_URL=https://api.leapleaf.example.com
@@ -143,4 +143,4 @@ If the API key is missing or the service experiences downtime, the backend autom
 
 ---
 
-*Disclaimer: SehatSetu provides non-diagnostic health information and guidance. It is not a replacement for professional medical advice, diagnosis, or treatment.*
+*Disclaimer: ArogyaMitra provides non-diagnostic health information and guidance. It is not a replacement for professional medical advice, diagnosis, or treatment.*

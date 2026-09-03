@@ -4,7 +4,7 @@ import os
 import logging
 from dotenv import load_dotenv
 from fastapi.staticfiles import StaticFiles
-from app.routers import auth, user, facilities, doctors, appointments, health_records, reminders, health_info, escalations, chat, emergency, hospital, voice
+from app.routers import auth, user, facilities, doctors, appointments, health_records, reminders, health_info, escalations, chat, emergency, hospital, voice, emergency_discovery, symptom_assessment, admin, kiosk, qr_auth
 
 load_dotenv()
 
@@ -13,8 +13,8 @@ logging.basicConfig(level=logging.INFO)
 logging.getLogger("app.services.leapleaf_client").setLevel(logging.DEBUG)
 
 app = FastAPI(
-    title="SehatSetu API",
-    description="Backend API for SehatSetu digital healthcare platform",
+    title="ArogyaMitra API",
+    description="Backend API for ArogyaMitra digital healthcare platform",
     version="1.0.0",
 )
 
@@ -22,8 +22,8 @@ origins = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -42,10 +42,16 @@ app.include_router(reminders.router)
 app.include_router(health_info.router)
 app.include_router(escalations.router)
 app.include_router(chat.router)
+app.include_router(symptom_assessment.router)
 app.include_router(emergency.router)
 app.include_router(hospital.router)
 app.include_router(voice.router)
+app.include_router(emergency_discovery.router)
+app.include_router(admin.router)
+app.include_router(kiosk.router)
+app.include_router(qr_auth.router)
+app.include_router(qr_auth.card_router)
 
 @app.get("/")
 def read_root():
-    return {"message": "Welcome to SehatSetu API"}
+    return {"message": "Welcome to ArogyaMitra API"}

@@ -25,7 +25,7 @@ def _get_llm_client():
         base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1"),
         api_key="ollama",
         timeout=30.0
-    ))
+    ), mode=instructor.Mode.JSON)
 
 class AssistantResponse(BaseModel):
     intent: Literal["RESPOND", "ESCALATE"] = Field(description="Use ESCALATE if professional care is needed. Use RESPOND for general info.")
@@ -60,7 +60,7 @@ async def chat_interaction(chat: ChatMessage):
     
     target_lang = "Telugu" if chat.language == "te" else "English"
     
-    base_prompt = f"""You are the SehatSetu healthcare navigation assistant. Your role is to provide safe health guidance, understand the user's needs, and connect the user to an appropriate healthcare professional when necessary.
+    base_prompt = f"""You are the ArogyaMitra healthcare navigation assistant. Your role is to provide safe health guidance, understand the user's needs, and connect the user to an appropriate healthcare professional when necessary.
     
 CRITICAL LANGUAGE INSTRUCTION:
 You MUST respond entirely in {target_lang}. The 'conversational_reply' field MUST be in {target_lang}.
@@ -110,10 +110,7 @@ ENGLISH RESPONSE RULES
 
     system_prompt = base_prompt + (telugu_rules if target_lang == "Telugu" else english_rules) + f"""
 OUTPUT RULE
-Return ONLY the conversational answer. Do not output internal reasoning, translations, or markdown.
-
-CORE RULE:
-{target_lang.upper()} INPUT → UNDERSTAND MEANING → ANSWER DIRECTLY IN NATURAL {target_lang.upper()}
+You must return a valid JSON object matching the requested schema. Place your natural, conversational response in the 'conversational_reply' field.
 """
 
 

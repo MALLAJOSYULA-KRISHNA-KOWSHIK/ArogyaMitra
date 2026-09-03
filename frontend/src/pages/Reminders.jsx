@@ -16,6 +16,13 @@ const Reminders = () => {
     start_date: '', end_date: '', reminder_time: '', instructions: ''
   });
 
+  const freqMap = {
+    'Daily': t('reminders.freq_daily'),
+    'Twice Daily': t('reminders.freq_twice'),
+    'Weekly': t('reminders.freq_weekly'),
+    'As Needed': t('reminders.freq_as_needed')
+  };
+
   const fetchReminders = async () => {
     try { const res = await api.get('/medicine-reminders'); setReminders(res.data); } catch { setError('Failed to load reminders'); }
   };
@@ -53,19 +60,19 @@ const Reminders = () => {
 
       {showForm && (
         <form onSubmit={handleCreate} className="bg-white p-6 rounded-2xl border border-gray-100 mb-6 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">{t('reminders.medicine_name')} *</label><input type="text" className="w-full px-4 py-3 rounded-xl border border-gray-300 outline-none" placeholder="e.g. Paracetamol" value={formData.medicine_name} onChange={(e) => setFormData({...formData, medicine_name: e.target.value})} required /></div>
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">{t('reminders.dosage')} *</label><input type="text" className="w-full px-4 py-3 rounded-xl border border-gray-300 outline-none" placeholder="e.g. 500mg" value={formData.dosage_text} onChange={(e) => setFormData({...formData, dosage_text: e.target.value})} required /></div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex flex-col justify-end"><label className="block text-sm font-medium text-gray-700 mb-1 leading-tight">{t('reminders.medicine_name')} *</label><input type="text" className="w-full px-4 py-3 bg-white rounded-xl border border-gray-300 outline-none" placeholder={t('reminders.eg_medicine')} value={formData.medicine_name} onChange={(e) => setFormData({...formData, medicine_name: e.target.value})} required /></div>
+            <div className="flex flex-col justify-end"><label className="block text-sm font-medium text-gray-700 mb-1 leading-tight">{t('reminders.dosage')} *</label><input type="text" className="w-full px-4 py-3 bg-white rounded-xl border border-gray-300 outline-none" placeholder={t('reminders.eg_dosage')} value={formData.dosage_text} onChange={(e) => setFormData({...formData, dosage_text: e.target.value})} required /></div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">{t('reminders.frequency')}</label><select className="w-full px-4 py-3 rounded-xl border border-gray-300 outline-none" value={formData.frequency} onChange={(e) => setFormData({...formData, frequency: e.target.value})}><option>Daily</option><option>Twice Daily</option><option>Weekly</option><option>As Needed</option></select></div>
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">{t('reminders.time')} *</label><input type="time" className="w-full px-4 py-3 rounded-xl border border-gray-300 outline-none" value={formData.reminder_time} onChange={(e) => setFormData({...formData, reminder_time: e.target.value})} required /></div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex flex-col justify-end"><label className="block text-sm font-medium text-gray-700 mb-1 leading-tight">{t('reminders.frequency')}</label><select className="w-full px-4 py-3 bg-white rounded-xl border border-gray-300 outline-none appearance-none" value={formData.frequency} onChange={(e) => setFormData({...formData, frequency: e.target.value})}><option value="Daily">{t('reminders.freq_daily')}</option><option value="Twice Daily">{t('reminders.freq_twice')}</option><option value="Weekly">{t('reminders.freq_weekly')}</option><option value="As Needed">{t('reminders.freq_as_needed')}</option></select></div>
+            <div className="flex flex-col justify-end"><label className="block text-sm font-medium text-gray-700 mb-1 leading-tight">{t('reminders.time')} *</label><input type="time" className="w-full px-4 py-3 bg-white rounded-xl border border-gray-300 outline-none min-h-[50px]" value={formData.reminder_time} onChange={(e) => setFormData({...formData, reminder_time: e.target.value})} required /></div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">Start Date *</label><input type="date" className="w-full px-4 py-3 rounded-xl border border-gray-300 outline-none" value={formData.start_date} onChange={(e) => setFormData({...formData, start_date: e.target.value})} required /></div>
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">End Date</label><input type="date" className="w-full px-4 py-3 rounded-xl border border-gray-300 outline-none" value={formData.end_date} onChange={(e) => setFormData({...formData, end_date: e.target.value})} /></div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex flex-col justify-end"><label className="block text-sm font-medium text-gray-700 mb-1 leading-tight">{t('reminders.start_date')} *</label><input type="date" className="w-full px-4 py-3 bg-white rounded-xl border border-gray-300 outline-none min-h-[50px]" value={formData.start_date} onChange={(e) => setFormData({...formData, start_date: e.target.value})} required /></div>
+            <div className="flex flex-col justify-end"><label className="block text-sm font-medium text-gray-700 mb-1 leading-tight">{t('reminders.end_date')}</label><input type="date" className="w-full px-4 py-3 bg-white rounded-xl border border-gray-300 outline-none min-h-[50px]" value={formData.end_date} onChange={(e) => setFormData({...formData, end_date: e.target.value})} /></div>
           </div>
-          <div><label className="block text-sm font-medium text-gray-700 mb-1">Instructions</label><input type="text" className="w-full px-4 py-3 rounded-xl border border-gray-300 outline-none" placeholder="e.g. After food" value={formData.instructions} onChange={(e) => setFormData({...formData, instructions: e.target.value})} /></div>
+          <div className="flex flex-col justify-end"><label className="block text-sm font-medium text-gray-700 mb-1 leading-tight">{t('reminders.instructions')}</label><input type="text" className="w-full px-4 py-3 bg-white rounded-xl border border-gray-300 outline-none" placeholder={t('reminders.eg_instructions')} value={formData.instructions} onChange={(e) => setFormData({...formData, instructions: e.target.value})} /></div>
           <button type="submit" disabled={submitting} className="bg-green-600 text-white font-bold py-3 px-6 rounded-xl hover:bg-green-700 disabled:opacity-50 flex items-center gap-2">
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />} {submitting ? t('common.loading') : t('reminders.save')}
           </button>
@@ -82,7 +89,7 @@ const Reminders = () => {
                 <div className="bg-orange-50 p-3 rounded-xl"><Pill className="h-6 w-6 text-orange-600" /></div>
                 <div>
                   <p className="font-semibold text-gray-800">{r.medicine_name} — {r.dosage_text}</p>
-                  <p className="text-sm text-gray-500">{r.frequency} • {r.reminder_time}</p>
+                  <p className="text-sm text-gray-500">{freqMap[r.frequency] || r.frequency} • {r.reminder_time}</p>
                   {r.instructions && <p className="text-xs text-gray-400 mt-0.5">{r.instructions}</p>}
                 </div>
               </div>

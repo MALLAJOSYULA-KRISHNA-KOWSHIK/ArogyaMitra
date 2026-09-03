@@ -6,6 +6,7 @@ from app.models.user import User, UserProfile
 from app.schemas.user import UserResponse, UserProfileCreate
 from app.dependencies.auth import get_current_active_user
 from sqlalchemy.orm import selectinload
+from app.utils.face import get_face_embedding
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -23,16 +24,20 @@ async def update_user_me(profile_update: UserProfileCreate, current_user: User =
     
     if not user.profile:
         # Create profile if missing
-        new_profile = UserProfile(user_id=user.id, **profile_update.model_dump())
-        db.add(new_profile)
+        profile_data = profile_update.model_dump(exclude={"face_image"})
+        if profile_update.face_image:
+            profile_data["profile_picture"] = profile_update.face_image
+        new_profile = UserProfile(user_id=user.id, **profile_data)
     else:
         # Update existing profile
-        for key, value in profile_update.model_dump().items():
+        update_data = profile_update.model_dump(exclude={"face_image"}, exclude_unset=True)
+        if profile_update.face_image:
+            update_data["profile_picture"] = profile_update.face_image
+            
+        for key, value in update_data.items():
             setattr(user.profile, key, value)
             
     await db.commit()
-    
-    # Re-query to ensure relationships are eagerly loaded and prevent MissingGreenlet errors
     stmt = select(User).options(selectinload(User.profile)).where(User.id == current_user.id)
     result = await db.execute(stmt)
     return result.scalars().first()

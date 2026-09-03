@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
       manifest: {
-        name: 'SehatSetu Healthcare',
-        short_name: 'SehatSetu',
+        name: 'ArogyaMitra Healthcare',
+        short_name: 'ArogyaMitra',
         description: 'Healthcare guidance, closer to you.',
         theme_color: '#16a34a',
         background_color: '#ffffff',
@@ -38,7 +38,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
         runtimeCaching: [
           {
-            urlPattern: /^http:\/\/localhost:8000\/api\/.*/i,
+            urlPattern: /^https?:\/\/[^\/]+:8000\/(health-records|facilities|appointments|auth).*/i,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'api-cache',
@@ -52,7 +52,7 @@ export default defineConfig({
             }
           },
           {
-            urlPattern: /^http:\/\/localhost:8000\/media\/.*/i,
+            urlPattern: /^http:\/\/localhost:8000\/(media|uploads)\/.*/i,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'media-cache',

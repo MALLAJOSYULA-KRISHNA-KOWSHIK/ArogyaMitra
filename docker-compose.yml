@@ -3,7 +3,7 @@ version: '3.8'
 services:
   db:
     image: postgres:15-alpine
-    container_name: sehatsetu_db
+    container_name: arogyamitra_db
     restart: always
     environment:
       POSTGRES_USER: postgres
@@ -16,10 +16,10 @@ services:
 
   pgadmin:
     image: dpage/pgadmin4
-    container_name: sehatsetu_pgadmin
+    container_name: arogyamitra_pgadmin
     restart: always
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@sehatsetu.com
+      PGADMIN_DEFAULT_EMAIL: admin@arogyamitra.com
       PGADMIN_DEFAULT_PASSWORD: admin
     ports:
       - "5050:80"
@@ -28,7 +28,7 @@ services:
 
   backend:
     build: ./backend
-    container_name: sehatsetu_backend
+    container_name: arogyamitra_backend
     restart: always
     ports:
       - "8000:8000"
@@ -40,7 +40,7 @@ services:
 
   frontend:
     build: ./frontend
-    container_name: sehatsetu_frontend
+    container_name: arogyamitra_frontend
     restart: always
     ports:
       - "5173:5173"

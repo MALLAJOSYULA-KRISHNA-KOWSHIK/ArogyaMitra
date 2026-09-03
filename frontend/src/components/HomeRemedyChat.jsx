@@ -10,7 +10,7 @@ const HomeRemedyChat = ({ onClose }) => {
     {
       id: 1,
       sender: 'bot',
-      text: t('Hello! I can suggest basic home remedies. (Note: I am not a doctor and cannot prescribe medicines)'),
+      text: t('chat.greeting', 'Hello! I can suggest basic home remedies. (Note: I am not a doctor and cannot prescribe medicines)'),
       urgency: 'LOW',
       action: 'NONE'
     }
@@ -61,7 +61,7 @@ const HomeRemedyChat = ({ onClose }) => {
       setMessages(prev => [...prev, { 
         id: Date.now(), 
         sender: 'bot', 
-        text: t('Sorry, I am having trouble connecting right now.'),
+        text: t('chat.error', 'Sorry, I am having trouble connecting right now.'),
         urgency: 'LOW',
         action: 'NONE'
       }]);
@@ -71,12 +71,12 @@ const HomeRemedyChat = ({ onClose }) => {
   };
 
   return (
-    <div className="fixed bottom-24 right-6 md:bottom-28 md:right-10 w-80 md:w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col z-50 overflow-hidden" style={{ height: '450px', maxHeight: '70vh' }}>
+    <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-6 md:bottom-28 md:right-10 w-80 md:w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col z-50 overflow-hidden" style={{ height: '450px', maxHeight: '70vh' }}>
       {/* Header */}
       <div className="bg-green-600 text-white p-4 flex justify-between items-center shadow-md z-10">
         <div className="flex items-center gap-2">
           <Bot className="h-6 w-6" />
-          <h3 className="font-semibold text-lg">{t('Home Remedy Guide')}</h3>
+          <h3 className="font-semibold text-lg">{t('chat.title', 'Home Remedy Guide')}</h3>
         </div>
         <button onClick={onClose} className="hover:bg-green-700 p-1 rounded-full transition-colors">
           <X className="h-5 w-5" />
@@ -149,7 +149,7 @@ const HomeRemedyChat = ({ onClose }) => {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={t('Ask about a home remedy...')}
+          placeholder={t('chat.placeholder', 'Ask about a home remedy...')}
           className="flex-1 bg-gray-100 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition-all"
         />
         <button 

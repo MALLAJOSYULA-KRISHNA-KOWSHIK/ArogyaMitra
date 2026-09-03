@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../api/axios';
-import { Loader2, AlertCircle, CheckCircle2, Clock, Check, X, Download, Upload } from 'lucide-react';
+import { Loader2, AlertCircle, CheckCircle2, Clock, Check, X, Download, Upload, RefreshCw, Calendar } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 
 const HospitalAppointments = () => {
   const { user } = useAuth();
@@ -19,6 +21,11 @@ const HospitalAppointments = () => {
   const [formData, setFormData] = useState({ title: '', record_type: 'Lab Report', record_date: '', notes: '', doctor_id: '' });
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploading, setUploading] = useState(false);
+
+  // Reappoint modal state
+  const [reappointModal, setReappointModal] = useState({ show: false, appointmentId: '', patientName: '', doctorName: '' });
+  const [reappointData, setReappointData] = useState({ reappointment_date: null, reappointment_time: '10:00', reappointment_note: 'Follow-up health checkup' });
+  const [reappointing, setReappointing] = useState(false);
 
   const fetchAppointments = async () => {
     try {
@@ -42,7 +49,9 @@ const HospitalAppointments = () => {
   const handleAccept = async (id) => {
     try {
       await api.put(`/appointments/${id}/accept`);
+      setSuccess('Appointment accepted successfully!');
       await fetchAppointments();
+      setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError(err.response?.data?.detail || 'Failed to accept');
     }
@@ -51,9 +60,46 @@ const HospitalAppointments = () => {
   const handleComplete = async (id) => {
     try {
       await api.put(`/appointments/${id}/complete`);
+      setSuccess('Appointment marked as completed!');
       await fetchAppointments();
+      setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError(err.response?.data?.detail || 'Failed to complete');
+    }
+  };
+
+  const handleReappoint = async (e) => {
+    e.preventDefault();
+    if (!reappointData.reappointment_date) {
+      setError('Please select a date for reappointment');
+      return;
+    }
+    setReappointing(true);
+    setError('');
+    try {
+      const dateStr = reappointData.reappointment_date instanceof Date
+        ? (() => {
+            const d = reappointData.reappointment_date;
+            const offset = d.getTimezoneOffset();
+            const local = new Date(d.getTime() - (offset * 60 * 1000));
+            return local.toISOString().split('T')[0];
+          })()
+        : reappointData.reappointment_date;
+
+      await api.post(`/appointments/${reappointModal.appointmentId}/reappoint`, {
+        reappointment_date: dateStr,
+        reappointment_time: reappointData.reappointment_time,
+        reappointment_note: reappointData.reappointment_note,
+      });
+      setSuccess(`Reappointment scheduled for ${reappointModal.patientName}!`);
+      setReappointModal({ show: false, appointmentId: '', patientName: '', doctorName: '' });
+      setReappointData({ reappointment_date: null, reappointment_time: '10:00', reappointment_note: 'Follow-up health checkup' });
+      await fetchAppointments();
+      setTimeout(() => setSuccess(''), 4000);
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Failed to create reappointment');
+    } finally {
+      setReappointing(false);
     }
   };
 
@@ -148,6 +194,11 @@ const HospitalAppointments = () => {
         </button>
       </div>
       {error && <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-red-700 text-sm"><AlertCircle className="h-4 w-4" /> {error}</div>}
+      {success && (
+        <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-xl flex items-center gap-2 text-green-700 text-sm animate-in slide-in-from-top-2 fade-in duration-300">
+          <CheckCircle2 className="h-4 w-4" /> {success}
+        </div>
+      )}
       
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
@@ -173,6 +224,11 @@ const HospitalAppointments = () => {
                       {appt.is_escalated && (
                         <span className={`mt-1 inline-block text-[10px] font-bold px-2 py-0.5 rounded shadow-sm ${appt.urgency_level === 'HIGH' ? 'bg-red-600 text-white' : 'bg-amber-500 text-white'}`}>
                           AI ESCALATED - {appt.urgency_level || 'MEDIUM'}
+                        </span>
+                      )}
+                      {appt.is_reappointment && (
+                        <span className="mt-1 inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 border border-indigo-200">
+                          FOLLOW-UP
                         </span>
                       )}
                     </td>
@@ -214,9 +270,19 @@ const HospitalAppointments = () => {
                         <div className="flex justify-end gap-2">
                           <button 
                             onClick={() => {
-                              // We need the patient's actual user_id for patientId, but the endpoint only returns patient_name and phone.
-                              // Wait, the backend currently only returns string patient_name, it doesn't return patient_id in /hospital/appointments!
-                              // I must fix the backend to return patient_id in the payload.
+                              setReappointModal({
+                                show: true,
+                                appointmentId: appt.id,
+                                patientName: appt.patient_name,
+                                doctorName: appt.doctor_name,
+                              });
+                            }}
+                            className="bg-violet-50 text-violet-700 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-violet-100 transition flex items-center gap-1"
+                          >
+                            <RefreshCw className="h-3.5 w-3.5" /> Reappoint
+                          </button>
+                          <button 
+                            onClick={() => {
                               setUploadModal({ show: true, patientId: appt.patient_id, patientName: appt.patient_name });
                               setFormData(prev => ({
                                 ...prev, 
@@ -259,6 +325,94 @@ const HospitalAppointments = () => {
               <div className="flex justify-end gap-3">
                 <button type="button" onClick={() => setDeclineModal({ show: false, id: '', reason: '' })} className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg font-medium">Cancel</button>
                 <button type="submit" className="px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700">Decline Appointment</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Reappoint Modal */}
+      {reappointModal.show && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-xl animate-in zoom-in-95 fade-in duration-200">
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h3 className="text-xl font-bold text-slate-900">Schedule Reappointment</h3>
+                <p className="text-sm text-slate-500 mt-0.5">For <span className="font-semibold text-slate-700">{reappointModal.patientName}</span></p>
+              </div>
+              <button onClick={() => setReappointModal({ show: false, appointmentId: '', patientName: '', doctorName: '' })} className="text-slate-400 hover:text-slate-600 transition">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="bg-violet-50 border border-violet-100 rounded-xl p-3 mb-5 flex items-center gap-3">
+              <div className="bg-violet-100 p-2 rounded-lg">
+                <RefreshCw className="h-5 w-5 text-violet-600" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-violet-800">Follow-up with Dr. {reappointModal.doctorName}</p>
+                <p className="text-xs text-violet-600">Same doctor & facility as original appointment</p>
+              </div>
+            </div>
+
+            <form onSubmit={handleReappoint} className="space-y-4">
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                  <Calendar className="h-4 w-4 text-violet-600" /> Reappointment Date *
+                </label>
+                <DatePicker
+                  selected={reappointData.reappointment_date}
+                  onChange={(date) => setReappointData({ ...reappointData, reappointment_date: date })}
+                  minDate={new Date()}
+                  className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-violet-500 outline-none text-sm font-medium"
+                  placeholderText="Select a date"
+                  required
+                  dateFormat="yyyy-MM-dd"
+                  wrapperClassName="w-full"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                  <Clock className="h-4 w-4 text-violet-600" /> Reappointment Time *
+                </label>
+                <input
+                  type="time"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-violet-500 outline-none text-sm font-medium"
+                  value={reappointData.reappointment_time}
+                  onChange={(e) => setReappointData({ ...reappointData, reappointment_time: e.target.value })}
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Note / Reason</label>
+                <select
+                  className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-violet-500 outline-none text-sm font-medium"
+                  value={reappointData.reappointment_note}
+                  onChange={(e) => setReappointData({ ...reappointData, reappointment_note: e.target.value })}
+                >
+                  <option value="Follow-up health checkup">Follow-up health checkup</option>
+                  <option value="Medical progress checkup">Medical progress checkup</option>
+                  <option value="Post-treatment review">Post-treatment review</option>
+                  <option value="Lab results review">Lab results review</option>
+                  <option value="Medication adjustment">Medication adjustment</option>
+                </select>
+              </div>
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setReappointModal({ show: false, appointmentId: '', patientName: '', doctorName: '' })}
+                  className="px-4 py-2.5 text-slate-600 hover:bg-slate-100 rounded-xl font-medium transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={reappointing}
+                  className="px-5 py-2.5 bg-violet-600 text-white rounded-xl font-bold hover:bg-violet-700 disabled:opacity-50 flex items-center gap-2 transition shadow-sm"
+                >
+                  {reappointing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                  {reappointing ? 'Scheduling...' : 'Schedule Reappointment'}
+                </button>
               </div>
             </form>
           </div>

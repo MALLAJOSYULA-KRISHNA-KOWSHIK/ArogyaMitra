@@ -2,14 +2,18 @@ import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
+import { useTTS } from '../context/TTSContext';
 
 const useVoiceAssistant = () => {
   const { i18n } = useTranslation();
+  const { speak, stop } = useTTS();
   const navigate = useNavigate();
   const [isListening, setIsListening] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState(null);
   const [transcript, setTranscript] = useState('');
+  const [processingSteps, setProcessingSteps] = useState([]);
+  const [isActive, setIsActive] = useState(false); // Controls the modal visibility
 
   const startListening = useCallback(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -20,6 +24,8 @@ const useVoiceAssistant = () => {
 
     setError(null);
     setTranscript('');
+    setProcessingSteps([]);
+    setIsActive(true);
     
     const recognition = new SpeechRecognition();
     const langMap = { 'en': 'en-IN', 'hi': 'hi-IN', 'te': 'te-IN' };
@@ -37,10 +43,13 @@ const useVoiceAssistant = () => {
         setError('Microphone access denied. Please allow microphone permission.');
       } else if (e.error === 'no-speech') {
         setError('No speech detected. Please try again.');
+        setTimeout(() => setIsActive(false), 2000);
       } else if (e.error === 'aborted') {
         // User cancelled, no error needed
+        setIsActive(false);
       } else {
         setError(`Speech error: ${e.error}`);
+        setTimeout(() => setIsActive(false), 2000);
       }
     };
     
@@ -56,6 +65,8 @@ const useVoiceAssistant = () => {
       console.log(`Voice heard: "${heard}" (confidence: ${(confidence * 100).toFixed(1)}%)`);
       
       try {
+        setProcessingSteps(['Understanding request...']);
+        
         const langNameMap = { 'en': 'English', 'hi': 'Hindi', 'te': 'Telugu' };
         const selectedLanguage = langNameMap[i18n.language?.substring(0, 2)] || 'English';
 
@@ -64,36 +75,40 @@ const useVoiceAssistant = () => {
           selected_language: selectedLanguage
         });
 
-        const { intent, specialty, tts_feedback, extracted_time, extracted_date, extracted_doctor_name } = response.data;
-        console.log("Voice AI result:", { intent, specialty, tts_feedback, extracted_time, extracted_date, extracted_doctor_name });
+        const { intent, specialty, tts_feedback, extracted_time, extracted_date, extracted_doctor_name, urgency, action, symptom, priority, care_type } = response.data;
+        console.log("Voice AI result:", { intent, specialty, tts_feedback, extracted_time, extracted_date, extracted_doctor_name, urgency, action, symptom, priority, care_type });
+        
+        setProcessingSteps(prev => [...prev, 'Finding suitable care...']);
         
         // Speak the feedback back to the user
-        if (tts_feedback && window.speechSynthesis) {
-          window.speechSynthesis.cancel(); // Cancel any previous speech
-          const utterance = new SpeechSynthesisUtterance(tts_feedback);
-          utterance.lang = recognition.lang;
-          utterance.rate = 0.9;
-          window.speechSynthesis.speak(utterance);
+        if (tts_feedback) {
+          speak(tts_feedback, { interrupt: true, lang: recognition.lang });
         }
 
         // Map intent to route and navigate with context
         const intentRoutes = {
           'book_appointment': '/appointments',
           'find_hospital': '/find-care',
+          'find_nearby_care': '/find-care',
           'medicine_reminder': '/reminders',
           'view_records': '/health-records',
-          'emergency': '/appointments?escalated=true&urgency=HIGH&openForm=true',
+          'emergency': action === 'FIND_EMERGENCY_FACILITY' ? '/emergency-discovery' : '/appointments?escalated=true&urgency=HIGH&openForm=true',
           'navigate_home': '/dashboard',
           'navigate_profile': '/profile',
           'navigate_login': '/login',
           'navigate_register': '/register',
+          'symptom_assessment': '/symptom-assessment',
         };
 
         const targetRoute = intentRoutes[intent];
         
         if (targetRoute) {
+          setTimeout(() => setProcessingSteps(prev => [...prev, 'Checking nearby facilities...']), 600);
+          setTimeout(() => setProcessingSteps(prev => [...prev, 'Routing...']), 1200);
+
           // Delay navigation so user hears the TTS first
           setTimeout(() => {
+            setIsActive(false);
             navigate(targetRoute, { 
               state: { 
                 fromVoice: true,
@@ -103,6 +118,11 @@ const useVoiceAssistant = () => {
                 preferredTime: extracted_time || null,
                 preferredDate: extracted_date || null,
                 doctorName: extracted_doctor_name || null,
+                urgency: urgency || "LOW",
+                action: action || "NAVIGATE",
+                symptom: symptom || null,
+                priority: priority || null,
+                careType: care_type || null
               } 
             });
           }, 1800);
@@ -110,18 +130,17 @@ const useVoiceAssistant = () => {
           // Don't navigate, just show the error
           setError(tts_feedback || 'Could not understand. Please try again.');
           // Clear error after 4 seconds
-          setTimeout(() => setError(null), 4000);
+          setTimeout(() => {
+            setError(null);
+            setIsActive(false);
+          }, 4000);
         }
       } catch (err) {
         console.error("Voice parse API error:", err);
         const message = err.response?.data?.detail || 'Could not process voice command. Please try again.';
         setError(message);
         
-        if (window.speechSynthesis) {
-          const utterance = new SpeechSynthesisUtterance("Sorry, I could not process your request. Please try again.");
-          utterance.lang = 'en-IN';
-          window.speechSynthesis.speak(utterance);
-        }
+        speak("Sorry, I could not process your request. Please try again.", { interrupt: true, lang: 'en-IN' });
         setTimeout(() => setError(null), 5000);
       } finally {
         setIsProcessing(false);
@@ -131,7 +150,14 @@ const useVoiceAssistant = () => {
     recognition.start();
   }, [i18n.language, navigate]);
 
-  return { isListening, isProcessing, error, transcript, startListening };
+  const closeVoice = useCallback(() => {
+    setIsActive(false);
+    setIsListening(false);
+    setIsProcessing(false);
+    stop(); // Explicitly stop speech when modal is closed
+  }, [stop]);
+
+  return { isActive, isListening, isProcessing, error, transcript, processingSteps, startListening, closeVoice };
 };
 
 export default useVoiceAssistant;

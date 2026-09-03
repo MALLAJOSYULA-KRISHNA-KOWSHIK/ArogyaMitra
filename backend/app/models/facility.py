@@ -1,6 +1,7 @@
-from sqlalchemy import Column, String, Float, Boolean, ForeignKey, Table
+from sqlalchemy import Column, String, Float, Boolean, ForeignKey, Table, DateTime
 from sqlalchemy.orm import relationship
 import uuid
+import datetime
 from app.database import Base
 
 facility_services_association = Table(
@@ -30,9 +31,16 @@ class HealthcareFacility(Base):
     is_24_7 = Column(Boolean, default=False)
     has_emergency = Column(Boolean, default=False)
     opening_hours = Column(String) # e.g. "09:00 AM - 05:00 PM"
+    
+    source = Column(String, default="arogyamitra")
+    verified = Column(Boolean, default=False)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
 
     services = relationship("Service", secondary=facility_services_association, back_populates="facilities")
     doctors = relationship("Doctor", back_populates="facility")
+    live_status = relationship("FacilityLiveStatus", back_populates="facility", uselist=False)
 
 class Service(Base):
     __tablename__ = "services"

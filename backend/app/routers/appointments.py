@@ -3,10 +3,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from typing import List
+from datetime import datetime, timedelta
 from app.database import get_db
 from app.models.appointment import Appointment, AppointmentStatus
 from app.models.facility import HealthcareFacility
-from app.schemas.appointment import AppointmentResponse, AppointmentCreate, AppointmentDecline
+from app.models.reminder import AppointmentReminder
+from app.schemas.appointment import AppointmentResponse, AppointmentCreate, AppointmentDecline, ReappointmentCreate
 from app.models.user import User, Role
 from app.dependencies.auth import get_current_active_user, require_role
 
@@ -173,6 +175,68 @@ async def complete_appointment(
     ).where(Appointment.id == appointment.id)
     result = await db.execute(stmt)
     return result.scalars().first()
+
+@router.post("/{id}/reappoint", response_model=AppointmentResponse, status_code=status.HTTP_201_CREATED)
+async def reappoint(
+    id: str,
+    reappoint_data: ReappointmentCreate,
+    current_user: User = Depends(require_role([Role.HEALTH_WORKER, Role.ADMIN])),
+    db: AsyncSession = Depends(get_db)
+):
+    """Create a follow-up reappointment from a completed appointment."""
+    if not current_user.managed_facility_id:
+        raise HTTPException(status_code=403, detail="User is not associated with any facility")
+
+    # Find the original completed appointment
+    stmt = select(Appointment).where(
+        Appointment.id == id,
+        Appointment.facility_id == current_user.managed_facility_id,
+        Appointment.status == AppointmentStatus.COMPLETED
+    )
+    result = await db.execute(stmt)
+    original = result.scalars().first()
+
+    if not original:
+        raise HTTPException(status_code=404, detail="Completed appointment not found at your facility")
+
+    # Create the reappointment
+    new_appt = Appointment(
+        user_id=original.user_id,
+        facility_id=original.facility_id,
+        doctor_id=original.doctor_id,
+        preferred_date=reappoint_data.reappointment_date,
+        preferred_time=reappoint_data.reappointment_time,
+        reason=reappoint_data.reappointment_note or "Follow-up health checkup",
+        is_reappointment=True,
+        parent_appointment_id=original.id,
+        reappointment_note=reappoint_data.reappointment_note or "Follow-up health checkup",
+        status=AppointmentStatus.CONFIRMED,  # Auto-confirmed since hospital initiated it
+    )
+    db.add(new_appt)
+    await db.flush()  # Get the new ID
+
+    # Auto-create an appointment reminder (1 day before the reappointment)
+    reappt_datetime = datetime.combine(reappoint_data.reappointment_date, reappoint_data.reappointment_time)
+    remind_at = reappt_datetime - timedelta(days=1)
+    if remind_at < datetime.utcnow():
+        remind_at = datetime.utcnow() + timedelta(hours=1)  # If less than 1 day away, remind in 1 hour
+
+    reminder = AppointmentReminder(
+        user_id=original.user_id,
+        appointment_id=new_appt.id,
+        remind_at=remind_at,
+    )
+    db.add(reminder)
+    await db.commit()
+
+    # Return the fully loaded new appointment
+    stmt = select(Appointment).options(
+        selectinload(Appointment.doctor),
+        selectinload(Appointment.facility).selectinload(HealthcareFacility.services)
+    ).where(Appointment.id == new_appt.id)
+    result = await db.execute(stmt)
+    return result.scalars().first()
+
 @router.put("/{id}/decline", response_model=AppointmentResponse)
 async def decline_appointment(
     id: str, 

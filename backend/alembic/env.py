@@ -20,8 +20,8 @@ from app.models.reminder import MedicineReminder, AppointmentReminder
 from app.models.health_info import HealthInformation
 from app.models.escalation import ProfessionalEscalation
 from app.models.emergency import EmergencyContact
+from app.models.live_status import FacilityLiveStatus, DoctorLiveStatus
 # Make sure to import all models here later so Alembic sees them!
-
 config = context.config
 
 if config.config_file_name is not None:

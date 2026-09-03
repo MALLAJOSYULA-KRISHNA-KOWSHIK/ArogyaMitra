@@ -5,7 +5,7 @@
   "appointments": "Appointments",
   "emergency": "Emergency",
   "login": "Login/Register",
-  "talk_to_us": "Talk to SehatSetu",
+  "talk_to_us": "Talk to ArogyaMitra",
   "logout": "Logout",
   "nav": {
     "home": "Home",
@@ -20,10 +20,61 @@
   "landing": {
     "subtitle": "Find nearby healthcare facilities, understand health information, manage appointments and stay connected with healthcare professionals.",
     "find_healthcare": "Find Healthcare",
-    "disclaimer": "SehatSetu provides general health information and healthcare assistance. It does not provide medical diagnosis or replace a qualified healthcare professional."
+    "disclaimer": "ArogyaMitra provides general health information and healthcare assistance. It does not provide medical diagnosis or replace a qualified healthcare professional.",
+    "pill": "AI-powered Rural Healthcare Navigation",
+    "hero_title": "Healthcare",
+    "hero_title_highlight": "Simplified",
+    "hero_title_end": "for Everyone",
+    "hero_subtitle": "Speak in your language. Find the right level of care. Connect with nearby AAMs, PHCs, CHCs and hospitals.",
+    "hero_desc": "Simple healthcare access for rural and underserved communities.",
+    "find_care_btn": "Find the Right Care",
+    "speak_btn": "Speak to ArogyaMitra",
+    "features": {
+      "speak_title": "Speak in Your Language",
+      "speak_desc": "Use voice in Telugu or English.",
+      "find_title": "Find the Right Care",
+      "find_desc": "Discover the appropriate AAM, PHC, CHC or hospital.",
+      "book_title": "Book Care",
+      "book_desc": "Find available doctors and appointments.",
+      "connect_title": "Connect to Care",
+      "connect_desc": "Get help from health workers and healthcare professionals."
+    },
+    "rural": {
+      "title": "Healthcare should be easier to reach.",
+      "desc": "ArogyaMitra connects citizens, health workers and healthcare facilities through one simple platform.",
+      "citizen": "CITIZEN",
+      "citizen_f1": "Speak",
+      "citizen_f2": "Find Care",
+      "citizen_f3": "Book",
+      "citizen_f4": "Follow Up",
+      "worker": "HEALTH WORKER",
+      "worker_f1": "Register",
+      "worker_f2": "Refer",
+      "worker_f3": "Book",
+      "worker_f4": "Follow Up",
+      "facility": "HEALTHCARE FACILITY",
+      "facility_f1": "Manage Doctors",
+      "facility_f2": "Appointments",
+      "facility_f3": "Patients",
+      "facility_f4": "Referrals"
+    },
+    "ecosystem": {
+      "title": "One platform. Every level of care.",
+      "village": "Village",
+      "aam": "AAM",
+      "phc": "PHC",
+      "chc": "CHC",
+      "hospital": "Hospital",
+      "specialist": "Specialist"
+    }
   },
   "dashboard": {
     "hello": "Hello",
+    "greeting": "Good morning",
+    "welcome_msg": "Welcome to ArogyaMitra",
+    "help_today": "How can we help you today?",
+    "tap_mic": "Tap the microphone to speak your concern in your language.",
+    "quick_actions": "Quick Actions",
     "find_hospital": "Find Hospital",
     "book_appt": "Book Appointment",
     "health_records": "Health Records",
@@ -47,7 +98,41 @@
     "no_results": "No facilities found matching your criteria.",
     "list_view": "List View",
     "map_view": "Map View",
-    "book_appt": "Book Appointment"
+    "book_appt": "Book Appointment",
+    "page_title": "Find the Right Care",
+    "page_desc": "Tell us what you need. We'll help you find the appropriate healthcare facility.",
+    "speak_concern": "Speak your concern",
+    "type_concern": "Type your concern...",
+    "quick_categories": "Quick Categories",
+    "back_to_categories": "Back to Categories",
+    "search_results": "Search Results",
+    "urgent_care": "Urgent Care",
+    "recommended_care_path": "Recommended Care Path",
+    "based_on_concern": "Based on your concern, visiting a",
+    "recommended_next_step": "is recommended as your next step.",
+    "urgent_warning_title": "Urgent medical attention may be needed",
+    "urgent_warning_desc": "If your symptoms are severe, sudden, or accompanied by difficulty breathing, fainting, heavy sweating, or pain spreading to the arm, jaw, back, or shoulder, seek emergency medical care immediately.",
+    "emergency_help": "Emergency Help",
+    "recommended_badge": "Recommended",
+    "directions": "Directions",
+    "call": "Call",
+    "care_for": "Care for: {{concern}}",
+    "finding_nearby": "Finding nearby {{specialty}} facilities...",
+    "finding_default": "Finding nearby medical facilities...",
+    "detecting_loc": "Detecting your location...",
+    "loc_found": "Location found",
+    "loc_denied": "Location access denied — showing all facilities",
+    "detected": "detected",
+    "categories": {
+      "fever": "Fever & Illness",
+      "child_care": "Child Care",
+      "maternal_care": "Maternal Care",
+      "diabetes": "Diabetes",
+      "blood_pressure": "Blood Pressure",
+      "injury": "Injury",
+      "mental": "Mental Wellbeing",
+      "other": "Other"
+    }
   },
   "appointments": {
     "title": "Appointments",
@@ -65,8 +150,10 @@
       "PENDING": "Pending",
       "CONFIRMED": "Confirmed",
       "CANCELLED": "Cancelled",
-      "COMPLETED": "Completed"
-    }
+      "COMPLETED": "Completed",
+      "REJECTED": "Rejected"
+    },
+    "declined_reason": "Declined Reason:"
   },
   "health_records": {
     "title": "Health Records",
@@ -85,7 +172,17 @@
     "frequency": "Frequency",
     "time": "Time",
     "save": "Save Reminder",
-    "no_reminders": "No reminders set."
+    "no_reminders": "No reminders set.",
+    "start_date": "Start Date",
+    "end_date": "End Date",
+    "instructions": "Instructions",
+    "eg_medicine": "e.g. Paracetamol",
+    "eg_dosage": "e.g. 500mg",
+    "eg_instructions": "e.g. After food",
+    "freq_daily": "Daily",
+    "freq_twice": "Twice Daily",
+    "freq_weekly": "Weekly",
+    "freq_as_needed": "As Needed"
   },
   "profile": {
     "title": "Profile",
@@ -118,11 +215,55 @@
     "no_account": "Don't have an account?",
     "have_account": "Already have an account?",
     "sign_up": "Sign up",
-    "sign_in": "Sign in"
+    "sign_in": "Sign in",
+    "login_face": "Face",
+    "zero_touch_face": "Zero-Touch Facial Recognition",
+    "no_phone_required": "No phone number required.",
+    "tap_camera": "Tap to Start Camera",
+    "look_straight": "Look straight to securely log in",
+    "scan_verify": "Scan & Verify",
+    "face_instruction": "Look at the camera to log in",
+    "scan_qr_instruction": "Scan your Arogyamitra QR card.",
+    "qr_recognized": "Card recognized.",
+    "enter_pin_instruction": "Please enter your 4-digit card PIN."
   },
   "common": {
     "emergency": "Emergency",
     "loading": "Loading...",
     "error": "An error occurred."
+  },
+  "voice_guide": {
+    "script": "Welcome to ArogyaMitra. To change your language, use the language selector at the top of the screen. If you already have an account, select Login and enter your details. If you are a new user, select Register to create your account. You can change the language at any time using the language selector.",
+    "tap_to_hear": "Tap to hear instructions",
+    "speaking": "Speaking...",
+    "stop": "Stop",
+    "listen_to_guide": "Listen to Guide"
+  },
+  "voice_field": {
+    "register_welcome": "Welcome. Let us create your account.",
+    "register_name": "Please enter your full name. For example, Ramesh Kumar.",
+    "register_phone": "Please enter your mobile phone number.",
+    "register_email": "You can enter your email address here. This is optional.",
+    "register_password": "Please create a password that you can remember.",
+    "register_confirm_password": "Please enter the same password again.",
+    "register_dob": "Please select your date of birth.",
+    "register_gender": "Please select your gender.",
+    "register_village": "Please enter the name of your village or town.",
+    "register_district": "Please enter the name of your district.",
+    "register_state": "Please enter the name of your state.",
+    "register_submit": "Press Register to create your account.",
+    "register_success": "Your registration is complete. You can now log in to ArogyaMitra.",
+    "register_next": "Good. Let us continue to the next step.",
+    "login_phone": "Please enter the mobile number you used to register.",
+    "login_password": "Please enter your password.",
+    "login_qr": "You selected QR login. Please show or scan your ArogyaMitra QR code to continue.",
+    "login_face": "You selected Face login. Please look at the camera to log in using zero-touch facial recognition.",
+    "login_success": "Login successful. Welcome to ArogyaMitra.",
+    "login_error_invalid": "Your phone number or password is incorrect. Please try again.",
+    "login_error_phone": "Please enter a valid mobile number.",
+    "error_required_name": "Please enter your name before continuing.",
+    "error_password_mismatch": "The passwords do not match. Please try again.",
+    "what_is_arogyamitra": "Hello. I am ArogyaMitra, your healthcare assistant. I can help you find nearby hospitals and doctors, book appointments, manage health reminders, and guide you to the right healthcare facility. You can talk to me in your language, and I will guide you step by step.",
+    "qr_recognized": "Your card has been recognized. Please enter your card PIN."
   }
 }

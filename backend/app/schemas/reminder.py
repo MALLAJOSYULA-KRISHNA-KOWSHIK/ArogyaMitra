@@ -29,11 +29,28 @@ class AppointmentReminderBase(BaseModel):
 class AppointmentReminderCreate(AppointmentReminderBase):
     pass
 
+# Inline appointment summary to avoid circular import with full AppointmentResponse
+class AppointmentSummary(BaseModel):
+    id: str
+    preferred_date: date
+    preferred_time: time
+    status: str
+    is_reappointment: Optional[bool] = False
+    reappointment_note: Optional[str] = None
+    reason: Optional[str] = None
+    doctor_name: Optional[str] = None
+    doctor_specialization: Optional[str] = None
+    facility_name: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
 class AppointmentReminderResponse(AppointmentReminderBase):
     id: str
     user_id: str
     is_sent: bool
     created_at: datetime
+    appointment: Optional[AppointmentSummary] = None
     
     class Config:
         from_attributes = True

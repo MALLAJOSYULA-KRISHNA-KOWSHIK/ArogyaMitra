@@ -36,7 +36,7 @@ const HospitalLayout = () => {
       <aside className="w-64 bg-slate-900 text-white hidden md:flex flex-col">
         <div className="p-4 border-b border-slate-700 flex items-center gap-2">
           <HeartPulse className="text-green-400 h-8 w-8" />
-          <span className="text-xl font-bold">SehatSetu <span className="text-sm font-normal text-slate-400">Hospital</span></span>
+          <span className="text-xl font-bold">ArogyaMitra <span className="text-sm font-normal text-slate-400">Hospital</span></span>
         </div>
 
         {/* User Info */}

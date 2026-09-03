@@ -1,0 +1,650 @@
+================================================================================
+          SEHATSETU (AROGYAMITRA) — OVERALL PROJECT WORKING DOCUMENT
+================================================================================
+
+Project Name   : SehatSetu / ArogyaMitra
+Tagline        : "Healthcare guidance, closer to you."
+Type           : AI-Powered, Voice-First Rural Healthcare Progressive Web App
+Target Users   : Rural and low-literacy populations in India
+Date           : August 2026
+
+================================================================================
+                          1. PROJECT OVERVIEW
+================================================================================
+
+SehatSetu is a comprehensive, non-diagnostic digital healthcare assistance
+platform designed to serve rural and remote populations. It breaks down
+traditional barriers to healthcare access by providing:
+
+  - Essential health information and AI-powered guidance
+  - Nearby medical facility discovery using geolocation
+  - Appointment booking and management
+  - Health record storage and retrieval
+  - Medicine and appointment reminders
+  - Emergency contact management and nearby emergency discovery
+  - Symptom assessment with home remedy suggestions
+  - QR-code-based frictionless authentication
+
+To bridge the digital literacy gap, the platform integrates a Voice-First
+Multilingual Interface, allowing users to navigate entirely hands-free in
+English, Hindi, or Telugu.
+
+================================================================================
+                        2. SYSTEM ARCHITECTURE
+================================================================================
+
+The platform follows a modern decoupled (client-server) architecture:
+
+  +-------------------+         REST API (JSON)        +-------------------+
+  |                   |  <---------------------------> |                   |
+  |  FRONTEND (React) |       HTTP / Axios / JWT       |  BACKEND (FastAPI)|
+  |  Vite + Tailwind  |                                |  Python + Async   |
+  |  PWA-enabled      |                                |                   |
+  +-------------------+                                +--------+----------+
+                                                                |
+                                          +---------------------+-------------+
+                                          |                                   |
+                                  +-------v--------+              +----------v---------+
+                                  |  PostgreSQL DB  |              |  Ollama (Local LLM)|
+                                  |  (via asyncpg)  |              |  qwen2.5:3b model  |
+                                  +-----------------+              +--------------------+
+
+External Integrations:
+  - Overpass API (OpenStreetMap) — for real-time hospital/clinic discovery
+  - LeapLeaf OpenSatellite API  — optional premium facility data provider
+  - Web Speech API (Browser)    — for voice input/output (STT and TTS)
+
+================================================================================
+                          3. TECHNOLOGY STACK
+================================================================================
+
+FRONTEND (Client-Side):
+  - Framework        : React.js v19 (via Vite v8)
+  - Styling          : Tailwind CSS v3
+  - Routing          : React Router v7
+  - Maps             : Leaflet + React-Leaflet v5
+  - Localization     : i18next + react-i18next (English, Hindi, Telugu)
+  - HTTP Client      : Axios
+  - Auth Storage     : js-cookie
+  - QR Code          : html5-qrcode (scanning), react-qr-code (display)
+  - PDF Generation   : jsPDF + jspdf-autotable
+  - Date Handling    : date-fns
+  - Icons            : Lucide React
+  - PWA              : vite-plugin-pwa (service worker caching)
+  - Linting          : oxlint
+
+BACKEND (Server-Side):
+  - Framework        : FastAPI (Python)
+  - Database         : PostgreSQL 15
+  - ORM              : SQLAlchemy (AsyncSession via asyncpg)
+  - Migrations       : Alembic
+  - Password Hashing : bcrypt
+  - Authentication   : JWT (python-jose)
+  - HTTP Client      : httpx (for external API calls)
+  - AI/LLM           : Ollama (local) with qwen2.5:3b model
+  - Structured Output: instructor library (forces LLM JSON output)
+  - Server           : Uvicorn (ASGI)
+
+DEVOPS:
+  - Containerization : Docker Compose
+  - Services         : PostgreSQL, pgAdmin, Backend (FastAPI), Frontend (Vite)
+
+================================================================================
+                       4. PROJECT DIRECTORY STRUCTURE
+================================================================================
+
+sehatsetu/
+|-- docker-compose.yml            # Multi-container orchestration
+|-- README.md                     # Project documentation
+|-- VOICE_NAVIGATION.md           # Voice feature documentation
+|
+|-- backend/
+|   |-- .env                      # Environment variables (DB URL, secrets)
+|   |-- requirements.txt          # Python dependencies
+|   |-- alembic.ini               # Alembic migration config
+|   |-- alembic/                  # Database migration scripts
+|   |-- create_db.py              # Database creation utility
+|   |-- seed_db.py                # Seeds demo users and facilities
+|   |-- seed_health.py            # Seeds health information data
+|   |-- add_hospital_admin.py     # Utility to add hospital admin users
+|   |-- uploads/                  # Uploaded health records storage
+|   |
+|   |-- app/
+|       |-- main.py               # FastAPI app entry point, CORS, routers
+|       |-- database.py           # Async DB engine and session factory
+|       |-- symptom_registry.py   # Symptom-to-department mapping data
+|       |
+|       |-- models/               # SQLAlchemy ORM Models
+|       |   |-- user.py           # User + UserProfile (roles, demographics)
+|       |   |-- facility.py       # HealthcareFacility + Service
+|       |   |-- doctor.py         # Doctor (linked to facility)
+|       |   |-- appointment.py    # Appointment (status workflow)
+|       |   |-- health_record.py  # HealthRecord (file uploads)
+|       |   |-- reminder.py       # MedicineReminder + AppointmentReminder
+|       |   |-- emergency.py      # EmergencyContact
+|       |   |-- escalation.py     # Escalation (urgent cases)
+|       |   |-- health_info.py    # HealthInfo articles
+|       |   |-- live_status.py    # FacilityLiveStatus (real-time)
+|       |
+|       |-- schemas/              # Pydantic request/response schemas
+|       |   |-- user.py, facility.py, appointment.py, doctor.py,
+|       |   |-- health_record.py, reminder.py, emergency.py,
+|       |   |-- escalation.py, health_info.py
+|       |
+|       |-- routers/              # API endpoint handlers
+|       |   |-- auth.py           # Register, Login, QR Login, /me
+|       |   |-- user.py           # User profile management
+|       |   |-- facilities.py     # Facility CRUD + nearby search
+|       |   |-- doctors.py        # Doctor listing and management
+|       |   |-- appointments.py   # Booking, status updates
+|       |   |-- health_records.py # Upload, list, manage records
+|       |   |-- reminders.py      # Medicine/appointment reminders
+|       |   |-- health_info.py    # Health articles and tips
+|       |   |-- emergency.py      # Emergency contact CRUD
+|       |   |-- emergency_discovery.py  # Nearby emergency services
+|       |   |-- escalations.py    # Urgent case escalation
+|       |   |-- chat.py           # AI chatbot (home remedies)
+|       |   |-- voice.py          # Voice navigation + intent parsing
+|       |   |-- symptom_assessment.py   # Symptom checker
+|       |   |-- hospital.py       # Hospital admin dashboard APIs
+|       |
+|       |-- services/
+|       |   |-- leapleaf_client.py  # Overpass API client with caching
+|       |
+|       |-- utils/
+|       |   |-- security.py       # Password hashing, JWT creation
+|       |
+|       |-- dependencies/
+|           |-- auth.py           # get_current_active_user dependency
+|
+|-- frontend/
+    |-- index.html                # HTML entry point
+    |-- package.json              # Node.js dependencies
+    |-- vite.config.js            # Vite + PWA configuration
+    |-- tailwind.config.js        # Tailwind CSS theme
+    |-- postcss.config.js         # PostCSS config
+    |
+    |-- public/                   # Static assets (icons, manifest)
+    |-- dist/                     # Production build output
+    |
+    |-- src/
+        |-- main.jsx              # React DOM render entry
+        |-- App.jsx               # Root component with routing
+        |-- App.css               # Global styles
+        |-- index.css             # Tailwind directives
+        |-- i18n.js               # i18next initialization (en, hi, te)
+        |
+        |-- api/
+        |   |-- axios.js          # Axios instance with JWT interceptor
+        |
+        |-- context/
+        |   |-- AuthContext.jsx   # Authentication state provider
+        |   |-- TTSContext.jsx    # Text-to-Speech state provider
+        |   |-- LocationContext.jsx # Geolocation caching provider
+        |
+        |-- hooks/
+        |   |-- useVoiceAssistant.js  # Web Speech API hook
+        |   |-- useGlobalTTS.js       # Global TTS hook
+        |
+        |-- layouts/
+        |   |-- Layout.jsx        # Patient sidebar + content layout
+        |   |-- HospitalLayout.jsx # Hospital admin sidebar layout
+        |
+        |-- components/
+        |   |-- ProtectedRoute.jsx        # Auth guard (patients)
+        |   |-- HospitalProtectedRoute.jsx # Auth guard (admin/worker)
+        |   |-- LanguageSwitcher.jsx       # Language toggle (en/hi/te)
+        |   |-- QRScanner.jsx              # QR code scanner component
+        |   |-- VoiceModal.jsx             # Voice assistant modal UI
+        |   |-- VoiceOnboarding.jsx        # Voice feature onboarding
+        |   |-- HomeRemedyChat.jsx         # AI chatbot widget
+        |   |-- TTSFloatingButton.jsx      # Floating TTS button
+        |   |-- OfflineBanner.jsx          # Offline status indicator
+        |
+        |-- pages/
+        |   |-- LandingPage.jsx       # Public landing page
+        |   |-- Login.jsx             # Login (phone + QR scan)
+        |   |-- Register.jsx          # Patient registration
+        |   |-- Dashboard.jsx         # Patient dashboard
+        |   |-- FindCare.jsx          # Map-based facility finder
+        |   |-- Emergency.jsx         # Emergency contacts
+        |   |-- EmergencyResult.jsx   # Nearby emergency results
+        |   |-- Appointments.jsx      # Appointment booking/list
+        |   |-- HealthRecords.jsx     # Health document management
+        |   |-- HealthInfo.jsx        # Health articles
+        |   |-- Reminders.jsx         # Medicine reminders
+        |   |-- Profile.jsx           # User profile page
+        |   |-- SymptomAssessment.jsx # Symptom checker
+        |   |
+        |   |-- hospital/
+        |       |-- HospitalDashboard.jsx    # Admin overview
+        |       |-- HospitalAppointments.jsx # Manage appointments
+        |       |-- HospitalDoctors.jsx      # Manage doctors
+        |       |-- HospitalPatients.jsx     # View patients
+        |
+        |-- locales/
+            |-- en.json           # English translations
+            |-- hi.json           # Hindi translations
+            |-- te.json           # Telugu translations
+
+================================================================================
+                    5. DATABASE SCHEMA (KEY TABLES)
+================================================================================
+
+USERS TABLE:
+  - id (UUID, PK)
+  - phone_number (unique, indexed)
+  - email (unique, optional)
+  - hashed_password (bcrypt)
+  - role (ENUM: PATIENT, DOCTOR, HEALTH_WORKER, ADMIN)
+  - managed_facility_id (FK -> healthcare_facilities, nullable)
+  - created_at
+
+USER_PROFILES TABLE:
+  - id (UUID, PK)
+  - user_id (FK -> users)
+  - full_name, date_of_birth, gender (MALE/FEMALE/OTHER)
+  - village_town, district, state
+  - preferred_language (default: "en")
+
+HEALTHCARE_FACILITIES TABLE:
+  - id (UUID, PK)
+  - name, type (Hospital/Clinic/PHC), address, city, district, state
+  - latitude, longitude (for geospatial queries)
+  - phone, email, website
+  - is_24_7, has_emergency, opening_hours
+  - source ("arogyamitra" or "leapleaf"), verified (boolean)
+
+DOCTORS TABLE:
+  - id, facility_id (FK), name, specialization, qualification
+  - phone, email, available (boolean)
+
+APPOINTMENTS TABLE:
+  - id, user_id (FK), facility_id (FK), doctor_id (FK)
+  - preferred_date, preferred_time, reason
+  - status (ENUM: PENDING, CONFIRMED, CANCELLED, COMPLETED, REJECTED)
+  - decline_reason, is_escalated, urgency_level
+
+HEALTH_RECORDS TABLE:
+  - id, user_id (FK), facility_id (FK), doctor_id (FK)
+  - record_type (Prescription/Lab Report/Vaccination)
+  - title, date, notes, file_path
+
+MEDICINE_REMINDERS TABLE:
+  - id, user_id (FK)
+  - medicine_name, dosage_text, frequency, reminder_time
+  - start_date, end_date, instructions
+
+EMERGENCY_CONTACTS TABLE:
+  - id, user_id (FK), name, relationship_type, phone_number
+
+================================================================================
+                     6. FEATURE-WISE WORKING FLOW
+================================================================================
+
+---------- 6.1 AUTHENTICATION FLOW ----------
+
+1. REGISTRATION:
+   - User fills: phone, password, full name, DOB, gender, location
+   - POST /auth/register -> creates User + UserProfile
+   - Password hashed with bcrypt before storage
+
+2. PHONE + PASSWORD LOGIN:
+   - POST /auth/login with phone_number + password
+   - Backend verifies bcrypt hash
+   - Returns JWT access token (24-hour expiry)
+   - Frontend stores token in cookie via js-cookie
+   - Axios interceptor attaches "Authorization: Bearer <token>" to all requests
+
+3. QR CODE LOGIN (Frictionless):
+   - Authenticated user requests: GET /auth/qr-token
+   - Backend generates long-lived JWT (10-year expiry) with type="qr_login"
+   - QR code displayed on screen (encodes the JWT string)
+   - Another device scans QR -> POST /auth/qr-login with token
+   - Backend decodes JWT, validates type="qr_login", issues new session token
+   - Enables rural patients to carry a physical Health ID card with QR
+
+4. ROLE-BASED ROUTING:
+   - After login, GET /auth/me returns user data including role
+   - Frontend checks role:
+     * PATIENT -> redirected to /dashboard (patient portal)
+     * ADMIN / HEALTH_WORKER -> redirected to /hospital (admin portal)
+   - ProtectedRoute component guards patient pages
+   - HospitalProtectedRoute component guards admin pages (checks role + facility)
+
+---------- 6.2 FIND CARE (FACILITY DISCOVERY) ----------
+
+1. User navigates to /find-care
+2. LocationContext provides cached GPS coordinates (cached 10 min in localStorage)
+3. Frontend sends: GET /facilities/nearby?lat=X&lon=Y&radius=10
+4. Backend processing:
+   a. Checks in-memory cache (keyed by rounded coords, 5-min TTL)
+   b. If cache miss:
+      - If LeapLeaf API key configured -> calls LeapLeaf API
+      - Otherwise -> queries Overpass API (OpenStreetMap)
+      - Tries 3 mirror endpoints with 5-second timeout each
+      - Parses OSM data (nodes + ways for hospitals and clinics)
+      - Caches results in memory
+   c. Merges external results with local partner facility data from DB
+   d. Returns combined list with distance calculations
+5. Frontend renders results on an interactive Leaflet map
+6. Each facility shows: name, type, distance, phone, address
+7. Users can click to view details or book an appointment
+
+---------- 6.3 VOICE NAVIGATION ----------
+
+1. User clicks microphone button on the landing page
+2. VoiceModal opens -> Web Speech API begins listening
+3. Speech-to-Text captures user utterance (supports en-IN, hi-IN, te-IN)
+4. Transcript sent to: POST /api/v1/voice/parse
+   Payload: { "user_text": "...", "selected_language": "Hindi" }
+5. Backend processing:
+   a. Constructs a language-aware system prompt
+   b. Sends to local Ollama LLM (qwen2.5:3b at localhost:11434)
+   c. Uses "instructor" library to force structured JSON output
+   d. LLM returns NavigationCommand:
+      {
+        "intent": "find_hospital" | "book_appointment" | "medicine_reminder" |
+                  "view_records" | "clarify",
+        "specialty": "General Medicine" | "Orthopedics" | ... | "None",
+        "tts_feedback": "<response in user's language>"
+      }
+6. Frontend receives response:
+   a. Text-to-Speech speaks the tts_feedback aloud
+   b. React Router navigates to the appropriate page based on intent
+   c. If specialty detected, pre-filters the facility/doctor list
+
+---------- 6.4 AI CHATBOT (HOME REMEDIES) ----------
+
+1. HomeRemedyChat widget available on patient dashboard
+2. User types or speaks a health question
+3. POST /api/v1/chat/message with { "message": "...", "language": "te" }
+4. Backend constructs a strict system prompt:
+   - Respond ONLY in the selected language
+   - Suggest only safe, natural home remedies
+   - NEVER prescribe medications or use complex medical terms
+   - If life-threatening, advise emergency care
+5. Sent to local Ollama LLM (qwen2.5:3b)
+6. Response displayed in chat format
+7. All processing is local (on-premise) for data privacy
+
+---------- 6.5 SYMPTOM ASSESSMENT ----------
+
+1. User navigates to /symptom-assessment
+2. Selects symptoms from the symptom registry (categorized by body area)
+3. Frontend sends symptoms to: POST /api/v1/symptom-assessment
+4. Backend maps symptoms to medical departments using symptom_registry.py
+5. Returns:
+   - Possible department/specialty suggestions
+   - Severity indication
+   - Recommended action (self-care / visit doctor / emergency)
+6. User can directly book an appointment with the suggested specialty
+
+---------- 6.6 APPOINTMENTS ----------
+
+1. Patient selects a facility and doctor
+2. Fills: preferred date, time, reason
+3. POST /appointments -> creates appointment with status PENDING
+4. Hospital admin sees new appointment in /hospital/appointments
+5. Admin can: CONFIRM, REJECT (with reason), or mark COMPLETED
+6. Patient sees real-time status updates on /appointments
+7. Urgent cases can be escalated (is_escalated flag + urgency_level)
+
+---------- 6.7 HEALTH RECORDS ----------
+
+1. Patient navigates to /health-records
+2. Can upload documents: Prescriptions, Lab Reports, Vaccination records
+3. Files uploaded via multipart form -> stored in /uploads/records/
+4. Metadata stored in DB (type, title, date, notes, file_path)
+5. Records displayed in a list with download capability
+6. PDF export available via jsPDF
+
+---------- 6.8 MEDICINE REMINDERS ----------
+
+1. Patient creates reminder: medicine name, dosage, frequency, time
+2. POST /reminders -> stored in medicine_reminders table
+3. Frontend displays active reminders with schedule
+4. PWA notifications (via service worker) for timely alerts
+
+---------- 6.9 EMERGENCY SERVICES ----------
+
+1. Emergency Contacts:
+   - Patient adds personal emergency contacts (name, relation, phone)
+   - Quick-dial buttons for immediate calling
+
+2. Emergency Discovery:
+   - POST /emergency-discovery with GPS coordinates
+   - Backend searches for nearest hospitals with has_emergency=true
+   - Also queries Overpass API for nearby emergency amenities
+   - Returns sorted by distance for fastest access
+
+---------- 6.10 HOSPITAL ADMIN DASHBOARD ----------
+
+1. Admin/Health Worker logs in -> routed to /hospital
+2. Dashboard shows:
+   - Total appointments (today, pending, completed)
+   - Patient count and doctor count
+   - Recent appointment activity
+3. Appointments Management:
+   - View all appointments for their facility
+   - Confirm, reject, or complete appointments
+4. Doctor Management:
+   - Add, edit, remove doctors from their facility
+   - Set specializations and availability
+5. Patient Management:
+   - View patients who have booked at their facility
+
+---------- 6.11 MULTILINGUAL SUPPORT (i18n) ----------
+
+1. Three languages supported: English (en), Hindi (hi), Telugu (te)
+2. Translation files: /src/locales/en.json, hi.json, te.json
+3. LanguageSwitcher component allows real-time language toggle
+4. i18next with browser language detection (auto-detects user preference)
+5. All UI text, labels, and messages are translated
+6. AI chatbot and voice assistant dynamically adapt to selected language
+
+---------- 6.12 PROGRESSIVE WEB APP (PWA) ----------
+
+1. Configured via vite-plugin-pwa in vite.config.js
+2. Service worker caches:
+   - Application shell (HTML, CSS, JS bundles)
+   - Static assets (images, fonts, icons)
+3. Offline capabilities:
+   - Cached pages remain accessible without network
+   - OfflineBanner component shows connectivity status
+   - Critical health data viewable offline
+4. Installable on mobile devices (Add to Home Screen)
+
+================================================================================
+                  7. SECURITY AND PRIVACY MEASURES
+================================================================================
+
+1. PASSWORD SECURITY:
+   - Passwords hashed using bcrypt with random salt
+   - Plain-text passwords never stored or logged
+
+2. JWT AUTHENTICATION:
+   - HS256 algorithm with configurable secret key
+   - 24-hour token expiry (configurable via ACCESS_TOKEN_EXPIRE_MINUTES)
+   - Token required for all protected API endpoints
+
+3. ROLE-BASED ACCESS CONTROL (RBAC):
+   - Four roles: PATIENT, DOCTOR, HEALTH_WORKER, ADMIN
+   - API endpoints validate JWT claims for role authorization
+   - Patients cannot access hospital management APIs
+   - Hospital staff can only manage their linked facility
+
+4. LOCAL AI EXECUTION:
+   - LLM (Ollama) runs entirely on-premise
+   - No health data sent to external AI cloud services
+   - Ensures compliance with healthcare data residency regulations
+
+5. CORS CONFIGURATION:
+   - Origins restricted via CORS_ORIGINS environment variable
+   - Only whitelisted frontends can communicate with the API
+
+6. FILE UPLOAD SECURITY:
+   - Health records stored in server-side /uploads/ directory
+   - File paths not exposed directly to clients
+
+================================================================================
+                      8. API ENDPOINTS SUMMARY
+================================================================================
+
+AUTHENTICATION:
+  POST   /auth/register        - Register new user
+  POST   /auth/login           - Phone + password login
+  POST   /auth/logout          - Logout (client-side token removal)
+  GET    /auth/me              - Get current user profile
+  GET    /auth/qr-token        - Generate QR login token
+  POST   /auth/qr-login        - Login via QR code scan
+
+USER:
+  GET    /user/profile         - Get user profile
+  PUT    /user/profile         - Update user profile
+
+FACILITIES:
+  GET    /facilities/          - List all partner facilities
+  GET    /facilities/nearby    - Search nearby facilities (lat, lon, radius)
+  GET    /facilities/{id}      - Get facility details
+
+DOCTORS:
+  GET    /doctors/             - List doctors (filterable by facility)
+  GET    /doctors/{id}         - Get doctor details
+
+APPOINTMENTS:
+  POST   /appointments/        - Create appointment
+  GET    /appointments/        - List user's appointments
+  PUT    /appointments/{id}    - Update appointment status
+
+HEALTH RECORDS:
+  POST   /health-records/      - Upload health record
+  GET    /health-records/      - List user's records
+  DELETE /health-records/{id}  - Delete a record
+
+REMINDERS:
+  POST   /reminders/           - Create medicine reminder
+  GET    /reminders/           - List user's reminders
+  DELETE /reminders/{id}       - Delete a reminder
+
+EMERGENCY:
+  POST   /emergency/           - Add emergency contact
+  GET    /emergency/           - List user's emergency contacts
+  DELETE /emergency/{id}       - Delete emergency contact
+
+AI & VOICE:
+  POST   /api/v1/chat/message  - AI chatbot (home remedies)
+  POST   /api/v1/voice/parse   - Voice command intent parsing
+
+HEALTH INFO:
+  GET    /health-info/         - List health articles/tips
+
+SYMPTOM ASSESSMENT:
+  POST   /api/v1/symptom-assessment  - Analyze symptoms
+
+EMERGENCY DISCOVERY:
+  POST   /emergency-discovery/ - Find nearby emergency services
+
+HOSPITAL ADMIN:
+  GET    /hospital/dashboard   - Admin dashboard stats
+  GET    /hospital/appointments - Facility appointments
+  PUT    /hospital/appointments/{id} - Update appointment
+  GET    /hospital/doctors     - Facility doctors
+  POST   /hospital/doctors     - Add doctor
+  GET    /hospital/patients    - Facility patients
+
+================================================================================
+                      9. HOW TO RUN THE PROJECT
+================================================================================
+
+PREREQUISITES:
+  - Node.js v18+
+  - Python v3.10+
+  - PostgreSQL 15 (local or Docker)
+  - Ollama (for AI features — optional)
+
+OPTION A: Using Docker Compose (Recommended)
+  1. Clone the repository
+  2. Navigate to sehatsetu/
+  3. Run: docker-compose up --build
+  4. Services start at:
+     - Frontend : http://localhost:5173
+     - Backend  : http://localhost:8000
+     - pgAdmin  : http://localhost:5050
+     - Database : localhost:5432
+
+OPTION B: Manual Setup
+
+  Backend:
+    1. cd backend
+    2. python -m venv venv
+    3. .\venv\Scripts\Activate  (Windows)
+    4. pip install -r requirements.txt
+    5. Configure .env (DATABASE_URL, SECRET_KEY, etc.)
+    6. python create_db.py
+    7. alembic upgrade head
+    8. python seed_db.py
+    9. uvicorn app.main:app --reload
+    -> API at http://localhost:8000 (docs at /docs)
+
+  Frontend:
+    1. cd frontend
+    2. npm install
+    3. npm run dev
+    -> App at http://localhost:5173
+
+  Ollama (for AI features):
+    1. Install Ollama from https://ollama.ai
+    2. ollama run qwen2.5:3b
+    -> LLM available at http://localhost:11434
+
+DEMO CREDENTIALS:
+  Patient  -> Phone: 8888888888, Password: Demo@123
+  Admin    -> Phone: 9999999999, Password: Demo@123
+
+================================================================================
+                     10. KEY DESIGN DECISIONS
+================================================================================
+
+1. LOCAL LLM OVER CLOUD AI:
+   - Chose Ollama (qwen2.5:3b) to keep health data on-premise
+   - No dependency on OpenAI/Google APIs = zero cost + full privacy
+   - "instructor" library ensures deterministic JSON output from LLM
+
+2. MULTI-MIRROR OVERPASS FALLBACK:
+   - 3 Overpass API mirrors with fast 5-second timeouts
+   - In-memory cache at ~1km resolution prevents redundant API calls
+   - Graceful degradation: if all mirrors fail, local DB facilities shown
+
+3. QR CODE AUTHENTICATION:
+   - Designed for rural patients who struggle with typing passwords
+   - Physical Health ID cards with QR = instant, passwordless login
+   - Long-lived JWT (10-year) ensures the QR doesn't expire frequently
+
+4. PWA ARCHITECTURE:
+   - Service worker caching for offline-first experience
+   - Critical for rural areas with intermittent connectivity
+   - Installable on mobile without app store distribution
+
+5. GEOLOCATION CACHING (LocationContext):
+   - GPS coordinates cached in localStorage for 10 minutes
+   - Prevents redundant browser permission prompts
+   - Manual refresh button for users who travel between pages
+
+6. DUAL-PORTAL DESIGN:
+   - Patient Portal: accessible, colorful, voice-enabled UI
+   - Hospital Portal: professional B2B monochrome aesthetic
+   - Same codebase, different layouts via role-based routing
+
+================================================================================
+                          11. DISCLAIMER
+================================================================================
+
+SehatSetu / ArogyaMitra provides non-diagnostic health information and
+guidance only. It is NOT a replacement for professional medical advice,
+diagnosis, or treatment. Always seek the advice of a qualified healthcare
+provider for any medical condition.
+
+================================================================================
+                        END OF DOCUMENT
+================================================================================

@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from typing import Optional, List
+from datetime import datetime
 
 class ServiceBase(BaseModel):
     name: str
@@ -37,7 +38,26 @@ class HealthcareFacilityResponse(HealthcareFacilityBase):
     distance: Optional[float] = None
     
     # Data source indicator
-    source: str = "sehatsetu"
+    source: Optional[str] = None
+    
+    # Matching specialty indicator
+    has_requested_specialty: Optional[bool] = None
     
     class Config:
         from_attributes = True
+
+class FacilityLiveStatusResponse(BaseModel):
+    emergency_status: str
+    cardiology_status: str
+    icu_available: bool
+    ambulance_available: bool
+    last_updated: datetime
+
+    class Config:
+        from_attributes = True
+
+class HeartbeatUpdate(BaseModel):
+    emergency_status: Optional[str] = None
+    cardiology_status: Optional[str] = None
+    icu_available: Optional[bool] = None
+    ambulance_available: Optional[bool] = None

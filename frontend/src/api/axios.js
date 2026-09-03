@@ -12,7 +12,7 @@ const api = axios.create({
 // Attach JWT token to every request
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('sehatsetu_token');
+    const token = localStorage.getItem('arogyamitra_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -26,8 +26,8 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      localStorage.removeItem('sehatsetu_token');
-      localStorage.removeItem('sehatsetu_user');
+      localStorage.removeItem('arogyamitra_token');
+      localStorage.removeItem('arogyamitra_user');
       // Only redirect if not already on login/register page
       if (!window.location.pathname.startsWith('/login') && !window.location.pathname.startsWith('/register')) {
         window.location.href = '/login';

@@ -96,7 +96,7 @@ async def get_nearby_hospitals(lat: float, lon: float, radius: float = 10.0) -> 
             """
             
             headers = {
-                "User-Agent": "SehatSetuApp/1.0 (Contact: admin@sehatsetu.local)"
+                "User-Agent": "ArogyaMitraApp/1.0 (Contact: admin@arogyamitra.local)"
             }
             
             # Try multiple Overpass mirrors

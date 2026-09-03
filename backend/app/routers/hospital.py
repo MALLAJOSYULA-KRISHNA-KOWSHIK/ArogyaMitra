@@ -111,6 +111,8 @@ async def get_hospital_appointments(
         "decline_reason": appt.decline_reason,
         "is_escalated": appt.is_escalated,
         "urgency_level": appt.urgency_level,
+        "is_reappointment": appt.is_reappointment or False,
+        "reappointment_note": appt.reappointment_note,
         "created_at": appt.created_at
     } for appt in appointments]
 
