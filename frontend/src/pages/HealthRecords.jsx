@@ -39,6 +39,7 @@ const HealthRecords = () => {
         const cached = await loadFromOfflineStore(STORES.HEALTH_RECORDS);
         if (cached && cached.length > 0) {
           setRecords(cached);
+          setError('');
         } else {
           setError('No offline records available.');
         }
@@ -51,12 +52,16 @@ const HealthRecords = () => {
     try {
       const res = await api.get('/health-records/');
       setRecords(res.data);
+      setError(''); // Clear any previous errors
       await saveToOfflineStore(STORES.HEALTH_RECORDS, res.data);
     } catch {
       // Network failed even though we thought we were online — try offline cache
       try {
         const cached = await loadFromOfflineStore(STORES.HEALTH_RECORDS);
-        if (cached && cached.length > 0) setRecords(cached);
+        if (cached && cached.length > 0) {
+          setRecords(cached);
+          setError(''); // Clear errors if cache succeeds
+        }
         else setError('Failed to load records');
       } catch {
         setError('Failed to load records');
