@@ -245,100 +245,119 @@ The browser’s speech synthesis API communicates the response to the user in th
 
 ⸻
 
-🏗️ 04. System Architecture
+🏗️ System Architecture
 
-ArogyaMitra follows a frontend-backend architecture with a separate local AI inference layer.
+ArogyaMitra follows a layered architecture that connects voice-based user interactions with the AI engine, backend services, and database.
 
-High-Level Architecture
-
-                         ┌──────────────────────┐
-                         │         USER         │
-                         │ Voice / Touch Input  │
-                         └──────────┬───────────┘
-                                    │
-                                    ▼
-╔════════════════════════════════════════════════════╗
-║                  FRONTEND LAYER                   ║
-║                                                    ║
-║  ┌────────────┐  ┌─────────────┐  ┌─────────────┐ ║
-║  │ React 19   │  │ Voice UI    │  │ i18next     │ ║
-║  └────────────┘  └─────────────┘  └─────────────┘ ║
-║                                                    ║
-╚══════════════════════╤═════════════════════════════╝
-                       │ HTTP Requests
-                       ▼
-╔════════════════════════════════════════════════════╗
-║                  BACKEND LAYER                    ║
-║                                                    ║
-║  ┌────────────┐  ┌─────────────┐  ┌─────────────┐ ║
-║  │ FastAPI    │  │ Services    │  │ Auth        │ ║
-║  └────────────┘  └─────────────┘  └─────────────┘ ║
-║                                                    ║
-║                  SQLAlchemy                       ║
-╚═══════════╤════════════════════════╤═══════════════╝
-            │                        │
-            ▼                        ▼
-╔══════════════════════╗  ╔════════════════════════╗
-║     AI LAYER         ║  ║     DATA LAYER         ║
-║                      ║  ║                        ║
-║  Ollama              ║  ║  PostgreSQL            ║
-║     │                ║  ║                        ║
-║  Qwen 2.5 3B         ║  ║  Application Data      ║
-║     │                ║  ║                        ║
-║  Instructor          ║  ║                        ║
-║     │                ║  ║                        ║
-║  Pydantic            ║  ║                        ║
-╚══════════════════════╝  ╚════════════════════════╝
-
-Architecture Components
-
+<details open>
+<summary><strong>🔍 View Complete Architecture</strong></summary>
+                  AROGYAMITRA
+                       |
+                       v
+              USER INTERACTION
+             Voice / Touch Input
+                       |
+                       v
+              FRONTEND LAYER
+        React 19 + Vite + Tailwind
+                       |
+          +------------+------------+
+          |            |            |
+          v            v            v
+       Voice UI     i18next     React Components
+          |
+          v
+       HTTP API Requests
+          |
+          v
+              BACKEND LAYER
+                  FastAPI
+          |
+     +----+---------+----------+
+     |              |          |
+     v              v          v
+  AI Services    Auth      API Services
+     |
+     v
+              AI PROCESSING
+          Qwen 2.5 3B via Ollama
+     |
+     v
+       Instructor + Pydantic
+       Structured AI Responses
+     |
+     v
+              DATA LAYER
+          PostgreSQL Database
+                  |
+                  v
+          SQLAlchemy ORM
+                  |
+                  v
+          Alembic Migrations
+</details>
 <details>
-<summary><strong>🎨 Frontend Layer — React + Vite</strong></summary>
+<summary><strong>1. Frontend Layer</strong></summary>
 
-Responsible for:
-
-* User interface and navigation.
-* Voice interaction.
-* Language selection and localization.
-* Healthcare discovery.
-* Patient-facing application screens.
-* API communication.
+* React 19 and Vite
+* Tailwind CSS
+* Voice interaction using Web Speech API
+* i18next for multilingual interface
+* HTTP communication with FastAPI
 
 </details>
 <details>
-<summary><strong>⚙️ Backend Layer — FastAPI</strong></summary>
+<summary><strong>2. Backend Layer</strong></summary>
 
-Responsible for:
-
-* REST API endpoints.
-* Authentication and authorization.
-* Application business logic.
-* Database operations.
-* Voice assistant integration.
-* LLM request processing.
+* FastAPI for REST API endpoints
+* Authentication and application services
+* AI request processing
+* SQLAlchemy for database operations
+* Pydantic for data validation
 
 </details>
 <details>
-<summary><strong>🧠 AI Layer — Qwen + Ollama</strong></summary>
+<summary><strong>3. AI / LLM Layer</strong></summary>
 
-Responsible for:
-
-* Natural-language understanding.
-* Intent recognition.
-* Structured response generation.
-* Navigation command generation.
-* Schema-based response validation.
+* Qwen 2.5 3B running through Ollama
+* Instructor for structured LLM responses
+* Pydantic schemas for validated outputs
+* Voice intent processing and navigation commands
 
 </details>
 <details>
-<summary><strong>🗄️ Database Layer — PostgreSQL</strong></summary>
+<summary><strong>4. Database Layer</strong></summary>
 
-Responsible for persistent application data, including supported user, appointment, and healthcare records.
-
-SQLAlchemy provides database interaction, while Alembic manages schema migrations.
+* PostgreSQL
+* SQLAlchemy ORM
+* Alembic database migrations
 
 </details>
-
+<details>
+<summary><strong>5. Voice Interaction Workflow</strong></summary>
+User speaks
+    |
+    v
+Speech-to-Text
+    |
+    v
+Frontend sends request
+    |
+    v
+FastAPI receives input
+    |
+    v
+Qwen processes intent
+    |
+    v
+Structured response
+    |
+    v
+Frontend handles command
+    |
+    v
+Text-to-Speech response
+</details>
 ⸻
 
 📂 05. Project Structure
