@@ -1,12 +1,12 @@
 🏥 ArogyaMitra
 
-AI-Powered · Voice-First · Multilingual Healthcare Assistance
+AI-Powered • Voice-First • Multilingual Healthcare Assistance
 
 <p align="center">
-  <b>Making healthcare navigation simpler, smarter, and more accessible.</b>
+  <strong>Making Healthcare Accessible Through Voice and Artificial Intelligence.</strong>
 </p>
 <p align="center">
-  <img src="https://img.shields.io/badge/AI-Qwen%202.5%203B-blueviolet?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/AI-Qwen%202.5%203B-8A2BE2?style=for-the-badge" />
   <img src="https://img.shields.io/badge/LLM-Ollama-black?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Backend-FastAPI-009688?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Frontend-React-61DAFB?style=for-the-badge" />
@@ -16,99 +16,107 @@ AI-Powered · Voice-First · Multilingual Healthcare Assistance
   <a href="#-overview">Overview</a> •
   <a href="#-features">Features</a> •
   <a href="#-ai-engine">AI Engine</a> •
-  <a href="#-architecture">Architecture</a> •
+  <a href="#-system-architecture">Architecture</a> •
   <a href="#-installation">Installation</a>
 </p>
 
 ⸻
 
-✨ Overview
+🌟 01. Overview
 
-ArogyaMitra is an offline-first, multilingual healthcare assistance platform designed to improve access to healthcare services in rural and underserved communities.
+ArogyaMitra is an offline-first, multilingual healthcare assistance platform designed to improve healthcare accessibility for rural and underserved communities.
 
-Powered by Qwen 2.5 3B, running locally through Ollama, ArogyaMitra understands natural-language voice commands and converts them into structured application actions.
+It combines Large Language Models (LLMs), voice interaction, structured AI outputs, geospatial healthcare discovery, and multilingual interfaces to simplify access to essential healthcare services.
 
-From discovering healthcare facilities to managing appointments and accessing health records, the platform combines AI and accessible design to simplify healthcare navigation.
+At its core, ArogyaMitra integrates Qwen 2.5 3B through Ollama to understand natural-language voice commands and convert them into structured application actions.
 
-🎯 Our Mission: Make essential healthcare services easier to discover and access, regardless of language or technical literacy.
+Instead of navigating complicated menus, users can interact with the platform using natural speech.
+
+🎯 Our Mission
+
+Make healthcare information and navigation more accessible, regardless of language, technical literacy, or connectivity limitations.
+
+💡 What makes ArogyaMitra different?
+
+* Local LLM inference instead of depending entirely on cloud-based AI services.
+* Voice-first interaction for easier accessibility.
+* Structured AI responses using Instructor and Pydantic.
+* Multilingual interaction supporting regional language accessibility.
+* Healthcare discovery through interactive maps.
+* An offline-oriented application experience.
 
 ⸻
 
-📌 Table of Contents
-
-* Features
-* AI Engine
-* Architecture
-* Technology Stack
-* Project Structure
-* Installation
-* Future Roadmap
-* Disclaimer
-
-⸻
-
-🚀 Features
+🚀 02. Features
 
 <table>
 <tr>
-<td width="50%">
+<td width="50%" valign="top">
 
 🤖 Local AI Assistant
 
 * Qwen 2.5 3B integration
-* Local inference using Ollama
+* Ollama local inference
 * Natural-language intent recognition
 * Structured AI responses
+* Application navigation commands
 
 </td>
-<td width="50%">
+<td width="50%" valign="top">
 
-🎙️ Voice Navigation
+🎙️ Voice Interaction
 
 * Speech-to-text
 * Text-to-speech
 * Hands-free navigation
-* Multilingual voice interaction
+* Multilingual voice feedback
+* Natural-language commands
 
 </td>
 </tr>
 <tr>
-<td width="50%">
+<td width="50%" valign="top">
 
-🌐 Multilingual Interface
+🌐 Multilingual Accessibility
 
-* English and Hindi UI
-* Telugu, Hindi and English voice interaction
+* English interface
+* Hindi interface
+* Telugu voice interaction
 * i18next localization
+* Language-aware responses
 
 </td>
-<td width="50%">
+<td width="50%" valign="top">
 
 🏥 Healthcare Discovery
 
-* Hospital and clinic discovery
+* Hospital discovery
+* Clinic and pharmacy discovery
 * Interactive maps
 * OpenStreetMap integration
+* Location-based exploration
 
 </td>
 </tr>
 <tr>
-<td width="50%">
+<td width="50%" valign="top">
 
-📅 Appointment Management
+📅 Healthcare Management
 
 * Appointment requests
 * Patient health records
-* Prescription and document uploads
+* Prescription uploads
+* Document management
 
 </td>
-<td width="50%">
+<td width="50%" valign="top">
 
-🔔 Accessibility
+🔔 Accessibility & PWA
 
 * Medication reminders
 * Appointment reminders
 * Progressive Web App support
+* Service-worker caching
 * Offline-oriented experience
 
 </td>
@@ -117,155 +125,327 @@ From discovering healthcare facilities to managing appointments and accessing he
 
 ⸻
 
-🧠 AI Engine
+🧠 03. AI Engine
 
-ArogyaMitra uses a locally hosted LLM to interpret user requests and generate structured navigation commands.
+ArogyaMitra uses a locally hosted Large Language Model to interpret natural-language requests and generate structured navigation commands.
 
-AI Technology
+AI Technology Stack
 
-Component	Technology
-Language Model	Qwen 2.5 3B
-Model Runtime	Ollama
-Structured Generation	Instructor
-Schema Validation	Pydantic
-Backend Integration	FastAPI
-Voice Recognition	Web Speech API
-Voice Feedback	Speech Synthesis API
+Component	Technology	Responsibility
+Language Model	Qwen 2.5 3B	Natural-language understanding
+Model Runtime	Ollama	Local model inference
+Structured Generation	Instructor	Structured LLM outputs
+Validation	Pydantic	Schema validation
+Backend	FastAPI	AI request processing
+Speech Recognition	Web Speech API	Voice-to-text
+Speech Synthesis	Browser Speech API	Text-to-voice
 
-How the AI works
+How the AI Works
 
-flowchart TD
-    A["🎤 User Voice Input"] --> B["Speech-to-Text"]
-    B --> C["FastAPI Backend"]
-    C --> D["Qwen 2.5 3B · Ollama"]
-    D --> E["Instructor"]
-    E --> F["Pydantic Validation"]
-    F --> G["NavigationCommand JSON"]
-    G --> H["React Frontend"]
-    H --> I["Application Navigation"]
-    G --> J["🔊 Voice Feedback"]
+The following is the logical processing flow of the voice assistant.
 
-Structured AI Output
+                  ┌──────────────────────┐
+                  │      USER INPUT      │
+                  │  Telugu / Hindi /    │
+                  │       English       │
+                  └──────────┬───────────┘
+                             │
+                             ▼
+                  ┌──────────────────────┐
+                  │   SPEECH-TO-TEXT     │
+                  │   Web Speech API     │
+                  └──────────┬───────────┘
+                             │
+                             ▼
+                  ┌──────────────────────┐
+                  │    FASTAPI BACKEND   │
+                  │ Transcript + Language│
+                  └──────────┬───────────┘
+                             │
+                             ▼
+                  ┌──────────────────────┐
+                  │     OLLAMA RUNTIME   │
+                  │    Qwen 2.5 3B       │
+                  └──────────┬───────────┘
+                             │
+                             ▼
+                  ┌──────────────────────┐
+                  │      INSTRUCTOR      │
+                  │ Structured Generation│
+                  └──────────┬───────────┘
+                             │
+                             ▼
+                  ┌──────────────────────┐
+                  │   PYDANTIC SCHEMA    │
+                  │      Validation      │
+                  └──────────┬───────────┘
+                             │
+                             ▼
+                  ┌──────────────────────┐
+                  │  NAVIGATION COMMAND  │
+                  │     JSON OUTPUT      │
+                  └──────────┬───────────┘
+                             │
+                  ┌──────────┴───────────┐
+                  ▼                      ▼
+          ┌──────────────┐       ┌──────────────┐
+          │ React Router │       │ Voice Output │
+          │ Navigation   │       │ Speech API   │
+          └──────────────┘       └──────────────┘
 
-Instead of directly trusting free-form LLM responses, ArogyaMitra uses a defined NavigationCommand schema to validate the model output.
-
-This makes AI-generated intents easier for the application to consume.
+Explore the AI Processing Stages
 
 <details>
-<summary><b>🔍 Explore the AI voice navigation workflow</b></summary>
+<summary><strong>🎤 Stage 1 — Voice Recognition</strong></summary>
 
-1. The user speaks a request.
-2. The browser converts speech into text.
-3. The backend receives the transcript and selected language.
-4. Qwen interprets the user’s intent.
-5. Instructor generates structured output.
-6. Pydantic validates the response.
-7. The frontend processes the navigation command.
-8. The application provides localized voice feedback.
+The user interacts with ArogyaMitra using natural speech.
 
-See VOICE_NAVIGATION.md for implementation details.
+The browser’s Web Speech API converts the audio input into a text transcript.
+
+Input example:
+
+Find a nearby hospital for me.
+
+The transcript is forwarded to the backend along with the selected language.
+
+</details>
+<details>
+<summary><strong>🧠 Stage 2 — LLM Intent Recognition</strong></summary>
+
+The backend sends the request to Qwen 2.5 3B through Ollama.
+
+The model interprets the user’s natural-language request and identifies the intended application action.
+
+Example intent:
+
+FIND_HOSPITAL
+</details>
+<details>
+<summary><strong>⚙️ Stage 3 — Structured Output Generation</strong></summary>
+
+Instructor and Pydantic are used to generate and validate responses against the defined NavigationCommand schema.
+
+This allows the application to consume structured information instead of relying on arbitrary natural-language output.
+
+</details>
+<details>
+<summary><strong>📦 Stage 4 — Frontend Integration</strong></summary>
+
+The validated response is returned to the frontend.
+
+The application processes the navigation command and routes the user to the corresponding supported feature.
+
+</details>
+<details>
+<summary><strong>🔊 Stage 5 — Voice Feedback</strong></summary>
+
+The browser’s speech synthesis API communicates the response to the user in the selected language, where supported.
 
 </details>
 
 ⸻
 
-🏗️ Architecture
+🏗️ 04. System Architecture
 
-ArogyaMitra follows a frontend-backend architecture with a local LLM inference layer.
+ArogyaMitra follows a frontend-backend architecture with a separate local AI inference layer.
 
-flowchart TB
-    subgraph Frontend
-      A["React + Vite"]
-      B["Voice Interface"]
-      C["i18next"]
-    end
-    subgraph Backend
-      D["FastAPI"]
-      E["SQLAlchemy"]
-      F["PostgreSQL"]
-    end
-    subgraph AI
-      G["Ollama"]
-      H["Qwen 2.5 3B"]
-      I["Instructor + Pydantic"]
-    end
-    A --> D
-    B --> A
-    C --> A
-    D --> E
-    E --> F
-    D --> G
-    G --> H
-    H --> I
-    I --> D
+High-Level Architecture
 
-⸻
+                         ┌──────────────────────┐
+                         │         USER         │
+                         │ Voice / Touch Input  │
+                         └──────────┬───────────┘
+                                    │
+                                    ▼
+╔════════════════════════════════════════════════════╗
+║                  FRONTEND LAYER                   ║
+║                                                    ║
+║  ┌────────────┐  ┌─────────────┐  ┌─────────────┐ ║
+║  │ React 19   │  │ Voice UI    │  │ i18next     │ ║
+║  └────────────┘  └─────────────┘  └─────────────┘ ║
+║                                                    ║
+╚══════════════════════╤═════════════════════════════╝
+                       │ HTTP Requests
+                       ▼
+╔════════════════════════════════════════════════════╗
+║                  BACKEND LAYER                    ║
+║                                                    ║
+║  ┌────────────┐  ┌─────────────┐  ┌─────────────┐ ║
+║  │ FastAPI    │  │ Services    │  │ Auth        │ ║
+║  └────────────┘  └─────────────┘  └─────────────┘ ║
+║                                                    ║
+║                  SQLAlchemy                       ║
+╚═══════════╤════════════════════════╤═══════════════╝
+            │                        │
+            ▼                        ▼
+╔══════════════════════╗  ╔════════════════════════╗
+║     AI LAYER         ║  ║     DATA LAYER         ║
+║                      ║  ║                        ║
+║  Ollama              ║  ║  PostgreSQL            ║
+║     │                ║  ║                        ║
+║  Qwen 2.5 3B         ║  ║  Application Data      ║
+║     │                ║  ║                        ║
+║  Instructor          ║  ║                        ║
+║     │                ║  ║                        ║
+║  Pydantic            ║  ║                        ║
+╚══════════════════════╝  ╚════════════════════════╝
 
-🛠️ Technology Stack
+Architecture Components
 
-<details open>
-<summary><b>Frontend Technologies</b></summary>
+<details>
+<summary><strong>🎨 Frontend Layer — React + Vite</strong></summary>
 
-* React 19
-* Vite
-* Tailwind CSS
-* React Router
-* Axios
-* React-Leaflet
-* i18next
-* Vite PWA Plugin
-* Web Speech API
+Responsible for:
+
+* User interface and navigation.
+* Voice interaction.
+* Language selection and localization.
+* Healthcare discovery.
+* Patient-facing application screens.
+* API communication.
 
 </details>
 <details>
-<summary><b>Backend Technologies</b></summary>
+<summary><strong>⚙️ Backend Layer — FastAPI</strong></summary>
 
-* Python
-* FastAPI
-* PostgreSQL
-* SQLAlchemy
-* Alembic
-* Uvicorn
-* JWT Authentication
-* bcrypt
+Responsible for:
+
+* REST API endpoints.
+* Authentication and authorization.
+* Application business logic.
+* Database operations.
+* Voice assistant integration.
+* LLM request processing.
 
 </details>
 <details>
-<summary><b>AI and LLM Technologies</b></summary>
+<summary><strong>🧠 AI Layer — Qwen + Ollama</strong></summary>
 
-* Qwen 2.5 3B
-* Ollama
-* Instructor
-* Pydantic
-* OpenAI-compatible client interface
+Responsible for:
+
+* Natural-language understanding.
+* Intent recognition.
+* Structured response generation.
+* Navigation command generation.
+* Schema-based response validation.
+
+</details>
+<details>
+<summary><strong>🗄️ Database Layer — PostgreSQL</strong></summary>
+
+Responsible for persistent application data, including supported user, appointment, and healthcare records.
+
+SQLAlchemy provides database interaction, while Alembic manages schema migrations.
 
 </details>
 
 ⸻
 
-📁 Project Structure
+📂 05. Project Structure
+
+Explore the main components of the project.
 
 ArogyaMitra/
 │
 ├── backend/
-│   └── app/
-│       └── routers/
-│           └── voice.py
+│   ├── app/
+│   │   ├── routers/
+│   │   │   └── voice.py
+│   │   │
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   └── main.py
+│   │
+│   ├── requirements.txt
+│   └── alembic/
 │
 ├── frontend/
-│   └── src/
-│       └── pages/
-│           └── LandingPage.jsx
+│   ├── src/
+│   │   ├── pages/
+│   │   │   └── LandingPage.jsx
+│   │   │
+│   │   ├── components/
+│   │   ├── services/
+│   │   └── ...
+│   │
+│   └── package.json
 │
 ├── VOICE_NAVIGATION.md
 ├── README.md
 └── ...
 
+Explore Individual Components
+
+<details>
+<summary><strong>📁 backend/app/routers/voice.py</strong></summary>
+
+Handles the backend voice assistant endpoint and its LLM integration.
+
+</details>
+<details>
+<summary><strong>📁 frontend/src/pages/LandingPage.jsx</strong></summary>
+
+Contains the frontend landing page and documented voice interaction interface.
+
+</details>
+<details>
+<summary><strong>📄 VOICE_NAVIGATION.md</strong></summary>
+
+Provides detailed documentation of the voice navigation implementation and AI processing workflow.
+
+</details>
+
 ⸻
 
-⚙️ Installation
+🛠️ 06. Technology Stack
+
+<table>
+<tr>
+<th>Category</th>
+<th>Technologies</th>
+</tr>
+<tr>
+<td><strong>Frontend</strong></td>
+<td>React 19, Vite, Tailwind CSS, React Router, Axios</td>
+</tr>
+<tr>
+<td><strong>Backend</strong></td>
+<td>Python, FastAPI, Uvicorn</td>
+</tr>
+<tr>
+<td><strong>Database</strong></td>
+<td>PostgreSQL, SQLAlchemy, Alembic</td>
+</tr>
+<tr>
+<td><strong>AI / LLM</strong></td>
+<td>Qwen 2.5 3B, Ollama, Instructor, Pydantic</td>
+</tr>
+<tr>
+<td><strong>Voice</strong></td>
+<td>Web Speech API, Speech Synthesis API</td>
+</tr>
+<tr>
+<td><strong>Localization</strong></td>
+<td>i18next, react-i18next</td>
+</tr>
+<tr>
+<td><strong>Maps</strong></td>
+<td>Leaflet, React-Leaflet, OpenStreetMap</td>
+</tr>
+<tr>
+<td><strong>Deployment</strong></td>
+<td>Progressive Web App, Service Workers</td>
+</tr>
+</table>
+
+⸻
+
+⚡ 07. Installation & Setup
 
 Prerequisites
+
+Make sure the following are installed:
 
 * Node.js 18+
 * Python 3.10+
@@ -273,16 +453,16 @@ Prerequisites
 * Ollama
 
 <details>
-<summary><b>1. Clone the repository</b></summary>
+<summary><strong>01 — Clone Repository</strong></summary>
 git clone https://github.com/MALLAJOSYULA-KRISHNA-KOWSHIK/ArogyaMitra.git
 cd ArogyaMitra
 </details>
 <details>
-<summary><b>2. Configure the backend</b></summary>
+<summary><strong>02 — Backend Setup</strong></summary>
 cd backend
 python -m venv venv
 
-Activate the environment:
+Activate virtual environment:
 
 Windows
 
@@ -296,61 +476,95 @@ Install dependencies:
 
 pip install -r requirements.txt
 
-Configure your PostgreSQL connection and other required environment variables in .env.
+Configure your local .env file with the required database and application settings.
 
-Run database migrations according to your project configuration:
+Run database migrations according to the repository configuration:
 
 alembic upgrade head
 
 Start the backend:
 
 uvicorn app.main:app --reload
+
+Backend:
+
+http://localhost:8000
+
+API documentation:
+
+http://localhost:8000/docs
 </details>
 <details>
-<summary><b>3. Configure the frontend</b></summary>
+<summary><strong>03 — Frontend Setup</strong></summary>
+
+Open another terminal:
+
 cd frontend
 npm install
 npm run dev
+
+Frontend:
+
+http://localhost:5173
 </details>
 <details>
-<summary><b>4. Set up the local LLM</b></summary>
+<summary><strong>04 — Local AI Setup</strong></summary>
 
-Install Ollama and pull the model:
+Install Ollama and pull the Qwen model:
 
 ollama pull qwen2.5:3b
 
-Run it:
+Run the model:
 
 ollama run qwen2.5:3b
 
-Ensure the backend’s Ollama URL and model configuration match your local setup.
+Ensure the backend’s Ollama URL and model configuration match your local environment.
 
 </details>
 
 ⸻
 
-🔮 Future Roadmap
+🔐 08. Security & Privacy
 
-* [ ]	Conversation-aware context management
-* [ ]	Retrieval-Augmented Generation (RAG)
-* [ ]	Multilingual voice-command evaluation
-* [ ]	LLM accuracy and latency benchmarks
-* [ ]	Improved offline voice capabilities
-* [ ]	Expanded regional language support
+ArogyaMitra incorporates several application security measures:
+
+* JWT-based authentication.
+* Password hashing using bcrypt.
+* Backend-managed API integrations.
+* Structured validation of LLM-generated commands.
+* Local LLM inference using Ollama.
+
+Privacy consideration: Local LLM inference reduces dependence on external LLM providers, but does not automatically make every application component fully offline or guarantee end-to-end privacy.
 
 ⸻
 
-📚 Documentation
+🔮 09. Future Roadmap
+
+The following are planned improvements, not claims about existing functionality.
+
+* [ ]	Conversation-aware context management.
+* [ ]	Retrieval-Augmented Generation (RAG).
+* [ ]	Multilingual voice-command evaluation.
+* [ ]	LLM accuracy and latency benchmarking.
+* [ ]	Improved offline speech recognition.
+* [ ]	Expanded regional language support.
+* [ ]	Enhanced fallback handling for unavailable AI services.
+
+⸻
+
+📚 10. Documentation
 
 Resource	Description
-Voice Navigation	AI voice assistant architecture and workflow
-Source Code	Complete project repository
+Voice Navigation	Detailed AI voice navigation documentation
+GitHub Repository	Complete source code
 
 ⸻
 
 ⚠️ Medical Disclaimer
 
-ArogyaMitra is a non-diagnostic healthcare assistance platform. It does not replace professional medical advice, diagnosis, prescriptions, or emergency medical services.
+ArogyaMitra is a non-diagnostic healthcare assistance platform.
+
+It does not replace professional medical advice, diagnosis, prescriptions, or emergency medical services. Users should consult qualified healthcare professionals for medical decisions.
 
 ⸻
 
@@ -358,10 +572,13 @@ ArogyaMitra is a non-diagnostic healthcare assistance platform. It does not repl
 
 M. Krishna Koushik
 
-GitHub
+GitHub Profile
 
 ⸻
 
 <p align="center">
-  <b>Built with ❤️ to make healthcare more accessible through AI and technology.</b>
+  <strong>Built with ❤️ to make healthcare more accessible through AI and technology.</strong>
+</p>
+<p align="center">
+  <i>Voice • Intelligence • Accessibility</i>
 </p>
