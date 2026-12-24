@@ -1,146 +1,309 @@
-# ArogyaMitra
+🏥 ArogyaMitra — Voice-First AI Healthcare Assistance Platform
 
-**"Healthcare guidance, closer to you."**
+Healthcare guidance, closer to you.
 
-ArogyaMitra is a comprehensive, non-diagnostic digital healthcare assistance platform designed primarily to serve rural and remote populations. The platform breaks down traditional barriers to healthcare access by providing essential health information, locating nearby medical facilities, managing appointments, setting health reminders, and offering immediate access to emergency contacts. 
+ArogyaMitra is an offline-first, multilingual digital healthcare assistance platform designed to improve healthcare accessibility for rural and underserved communities.
 
-To bridge the digital literacy gap, ArogyaMitra natively integrates **Multilingual Support** and a **Voice Navigation Interface**, ensuring that technology serves as an enabler rather than an obstacle for users of all backgrounds.
+It combines Large Language Models (LLMs), voice interaction, structured AI outputs, geospatial healthcare discovery, and multilingual interfaces to help users navigate essential healthcare services with minimal technical knowledge.
 
----
+The platform integrates a locally running Qwen 2.5 3B model through Ollama to interpret natural-language voice commands and convert them into structured application actions.
 
-## 🌟 Key Features
+ArogyaMitra is a non-diagnostic healthcare assistance platform. It supports healthcare navigation and access to information, not medical diagnosis or treatment.
 
-### 🗣️ Multilingual Support (i18n)
-Built with inclusivity in mind, the platform uses `i18next` and `react-i18next` to offer full multilingual support.
-- **Current Languages:** English and Hindi.
-- **Extensible:** The architecture is designed to easily onboard regional dialects and additional languages using JSON-based translation dictionaries.
-- **Context-Aware:** Translations adapt to user context, ensuring that medical terms and UI elements are clearly understood by rural users.
+⸻
 
-### 🎙️ Voice Navigation Interface
-To assist users with limited digital literacy or physical impairments, ArogyaMitra includes an integrated voice assistant.
-- **Browser-Based Speech Recognition:** Allows users to navigate the app, search for hospitals, or query basic health info using their voice.
-- **Hands-Free Access:** Critical for users who may struggle with typing on mobile devices.
-- **Seamless Integration:** Works synchronously with the multilingual features, understanding localized inputs.
+🌟 Key Features
 
-### 🏥 Healthcare Locator (Find Care)
-- **Geospatial Search:** Interactive maps powered by `react-leaflet` to visualize nearby hospitals, clinics, and pharmacies.
-- **Robust Data Integration:** Merges verified ArogyaMitra partner facilities with live data via **LeapLeaf OpenSatellite API**.
-- **Offline Resilience:** Employs exponential backoff and fallback to the **Overpass API (OpenStreetMap)** to guarantee high availability even during API disruptions.
+🤖 1. Local LLM-Powered Voice Assistant
 
-### 📅 Appointments & Records
-- **Seamless Booking:** Patients can request appointments with partner hospitals directly from the app.
-- **Document Management:** Securely upload, store, and manage health documents and prescriptions.
+ArogyaMitra integrates Qwen 2.5 3B using Ollama to understand natural-language user requests.
 
-### 🔔 Health Reminders & Offline PWA
-- **Medicine Alerts:** Scheduled reminders for medication and upcoming appointments.
-- **Progressive Web App (PWA):** Features service worker caching (via `vite-plugin-pwa`) to ensure core functionalities remain accessible offline or in low-bandwidth environments.
+* Local LLM inference without depending on a third-party hosted LLM API.
+* Natural-language intent recognition.
+* Maps user requests to predefined application actions.
+* Identifies relevant medical specialties for healthcare navigation.
+* Generates localized voice feedback.
+* Uses structured outputs instead of relying on unrestricted text responses.
 
----
+Example:
 
-## 🛠️ Tech Stack
+User: “Mera pet bahut dard kar raha hai, koi aspatal batao.”
 
-### Frontend (Client-Side)
-- **Framework:** React.js (v19) via Vite
-- **Styling:** Tailwind CSS
-- **Routing:** React Router v7
-- **Maps:** Leaflet & React-Leaflet
-- **Localization:** i18next
-- **State & API:** Axios, js-cookie
-- **PWA:** vite-plugin-pwa
+The system interprets the request and generates a structured navigation command to find an appropriate healthcare facility.
 
-### Backend (Server-Side)
-- **Framework:** Python (FastAPI)
-- **Database:** PostgreSQL
-- **ORM & Migrations:** SQLAlchemy, asyncpg, Alembic
-- **Security:** bcrypt (password hashing), JWT (Authentication)
-- **Server:** Uvicorn
+🎙️ 2. Voice Navigation (Speech-to-Text + Text-to-Speech)
 
----
+Designed for users who may find traditional interfaces difficult to operate.
 
-## 🚀 Getting Started
+* Browser-based speech recognition using the Web Speech API.
+* Converts spoken requests into text.
+* Sends transcripts to the backend for LLM-based intent parsing.
+* Uses browser speech synthesis to communicate responses.
+* Supports localized voice feedback based on the selected language.
 
-### Prerequisites
-Before running the application, ensure you have the following installed:
-- **Node.js** (v18 or higher)
-- **Python** (v3.10 or higher)
-- **PostgreSQL** (Running locally or via Docker)
+🧠 3. Structured LLM Output Generation
 
-### 1. Backend Setup
+To make LLM responses usable by the application, ArogyaMitra uses:
 
-1. Navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
-2. Create and activate a Python virtual environment:
-   ```bash
-   python -m venv venv
-   # On macOS/Linux:
-   source venv/bin/activate
-   # On Windows:
-   .\venv\Scripts\Activate
-   ```
-3. Install backend dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Database Configuration:
-   Ensure PostgreSQL is running on port `5432` with the password `EventAdmin1234` (or update the connection string in your `.env` file).
-5. Initialize the database and run migrations:
-   ```bash
-   python create_db.py
-   alembic upgrade head
-   python seed_db.py
-   ```
-6. Start the FastAPI development server:
-   ```bash
-   uvicorn app.main:app --reload
-   ```
-   *The backend API will be running at `http://localhost:8000`. API Documentation is available at `/docs`.*
+* Qwen 2.5 3B: Natural-language understanding.
+* Ollama: Local model serving.
+* Instructor: Structured LLM response generation.
+* Pydantic: Schema validation.
 
-### 2. Frontend Setup
+The NavigationCommand schema defines supported intents, medical specialties, and voice feedback.
 
-1. Navigate to the frontend directory:
-   ```bash
-   cd frontend
-   ```
-2. Install Node.js dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the Vite development server:
-   ```bash
-   npm run dev
-   ```
-   *The frontend application will be running at `http://localhost:5173`.*
+This allows the frontend to consume predictable structured responses instead of processing arbitrary LLM-generated text.
 
----
+🌐 4. Multilingual Accessibility
 
-## 🔑 Demo Credentials
+* Internationalization using i18next and react-i18next.
+* English and Hindi application interface.
+* Hindi, Telugu, and English voice interaction as documented in the voice navigation module.
+* JSON-based translation dictionaries for extensibility.
 
-The backend seeding script (`seed_db.py`) automatically generates the following demo accounts for testing purposes:
+🏥 5. Healthcare Facility Discovery
 
-- **Patient Portal:**
-  - Phone: `8888888888`
-  - Password: `Demo@123`
+* Interactive maps using Leaflet and React-Leaflet.
+* Discover nearby hospitals, clinics, and pharmacies.
+* Integrates partner healthcare facility data with external healthcare location data.
+* Uses OpenStreetMap Overpass as a fallback integration.
 
-- **Admin/Hospital Portal:**
-  - Phone: `9999999999`
-  - Password: `Demo@123`
+📅 6. Appointment and Health Record Management
 
----
+* Appointment requests with partner hospitals.
+* Health document and prescription uploads.
+* User health record management.
+* Dedicated patient and hospital/admin interfaces.
 
-## 🌍 External Integrations Configuration
+🔔 7. Health Reminders and PWA Support
 
-### LeapLeaf OpenSatellite API (Find Care)
-ArogyaMitra integrates with the LeapLeaf API to fetch live healthcare Points of Interest (POIs). Configure the integration by setting the following in `backend/.env`:
-```ini
-LEAPLEAF_API_KEY=your_api_key_here
-LEAPLEAF_BASE_URL=https://api.leapleaf.example.com
-```
+* Medication reminders.
+* Appointment reminders.
+* Progressive Web App capabilities.
+* Service-worker caching for improved accessibility in low-connectivity environments.
 
-**Fallback Mechanism:** 
-If the API key is missing or the service experiences downtime, the backend automatically fails over to the OpenStreetMap (Overpass) API. This ensures users are never left without vital healthcare facility data. External data is merged seamlessly with local partner data at the backend level, keeping API keys secure and the frontend experience uninterrupted.
+⸻
 
----
+🏗️ AI Architecture
 
-*Disclaimer: ArogyaMitra provides non-diagnostic health information and guidance. It is not a replacement for professional medical advice, diagnosis, or treatment.*
+The voice assistant follows a structured processing pipeline:
+
+1. User speaks a natural-language request.
+2. Browser Web Speech API converts speech into text.
+3. Frontend sends the transcript and selected language to the backend.
+4. FastAPI forwards the request to the locally hosted Qwen model through Ollama.
+5. Instructor and Pydantic constrain the response to the NavigationCommand schema.
+6. Backend returns the structured intent, specialty, and localized feedback.
+7. React Router executes the corresponding application navigation.
+8. Browser speech synthesis communicates the response to the user.
+
+Architecture Diagram
+
+flowchart TD
+    A["User Voice Input"] --> B["Browser Speech Recognition"]
+    B --> C["Speech-to-Text Transcript"]
+    C --> D["FastAPI Voice Endpoint"]
+    D --> E["Qwen 2.5 3B via Ollama"]
+    E --> F["Instructor"]
+    F --> G["Pydantic Schema Validation"]
+    G --> H["NavigationCommand JSON"]
+    H --> I["React Frontend"]
+    I --> J["Application Navigation"]
+    H --> K["Text-to-Speech Feedback"]
+
+⸻
+
+🧠 LLM Engineering Concepts
+
+Concept	Implementation
+LLM Integration	Qwen 2.5 3B
+Local Inference	Ollama
+Prompt Engineering	Intent-specific system instructions
+Structured Generation	Instructor
+Output Validation	Pydantic
+Intent Recognition	Predefined navigation intents
+Multilingual Interaction	Selected-language context
+Application Integration	FastAPI + React Router
+Voice Interface	Web Speech API
+
+⸻
+
+🛠️ Technology Stack
+
+Frontend
+
+* React 19
+* Vite
+* Tailwind CSS
+* React Router
+* Axios
+* Leaflet / React-Leaflet
+* i18next
+* Vite PWA Plugin
+* Web Speech API
+
+Backend
+
+* Python
+* FastAPI
+* PostgreSQL
+* SQLAlchemy
+* Alembic
+* Uvicorn
+* JWT Authentication
+* bcrypt
+
+AI / LLM
+
+* Qwen 2.5 3B
+* Ollama
+* Instructor
+* Pydantic
+* OpenAI-compatible client interface
+
+⸻
+
+📂 Project Structure
+
+ArogyaMitra/
+│
+├── backend/
+│   └── app/
+│       └── routers/
+│           └── voice.py
+│
+├── frontend/
+│   └── src/
+│       └── pages/
+│           └── LandingPage.jsx
+│
+├── VOICE_NAVIGATION.md
+├── README.md
+└── ...
+
+The voice navigation implementation is primarily documented in:
+
+* backend/app/routers/voice.py
+* frontend/src/pages/LandingPage.jsx
+
+⸻
+
+🚀 Getting Started
+
+Prerequisites
+
+* Node.js 18+
+* Python 3.10+
+* PostgreSQL
+* Ollama
+
+1. Clone the repository
+
+git clone https://github.com/MALLAJOSYULA-KRISHNA-KOWSHIK/ArogyaMitra.git
+cd ArogyaMitra
+
+2. Backend Setup
+
+cd backend
+python -m venv venv
+
+Activate the virtual environment:
+
+Windows
+
+venv\Scripts\activate
+
+Linux / macOS
+
+source venv/bin/activate
+
+Install dependencies:
+
+pip install -r requirements.txt
+
+Configure your PostgreSQL connection and other required environment variables in your local .env file.
+
+Initialize the database:
+
+python create_db.py
+alembic upgrade head
+python seed_db.py
+
+Start the backend:
+
+uvicorn app.main:app --reload
+
+Backend API:
+
+http://localhost:8000
+
+API documentation:
+
+http://localhost:8000/docs
+
+3. Frontend Setup
+
+Open another terminal:
+
+cd frontend
+npm install
+npm run dev
+
+Frontend:
+
+http://localhost:5173
+
+4. Local LLM Setup
+
+Install and start Ollama.
+
+Pull the Qwen model:
+
+ollama pull qwen2.5:3b
+
+Run the model:
+
+ollama run qwen2.5:3b
+
+Ensure the backend’s OLLAMA_BASE_URL points to the running Ollama service.
+
+For voice interaction, allow microphone access in a supported browser.
+
+⸻
+
+🔐 Security and Privacy
+
+* Local LLM inference through Ollama.
+* Password hashing using bcrypt.
+* JWT-based authentication.
+* Backend-managed external API integrations.
+* Structured validation of LLM-generated commands.
+
+Local inference reduces dependence on external LLM providers, but does not by itself guarantee complete application-wide offline operation or end-to-end privacy.
+
+⸻
+
+🔮 Future Improvements
+
+* Conversation-aware context management.
+* Retrieval-Augmented Generation (RAG) using trusted healthcare information.
+* Automated multilingual voice-command evaluation.
+* LLM response accuracy and latency benchmarking.
+* Improved fallback handling for unavailable models and speech recognition.
+* Expanded regional language support.
+
+⸻
+
+⚠️ Medical Disclaimer
+
+ArogyaMitra is designed as a non-diagnostic healthcare assistance and navigation platform. It does not replace qualified healthcare professionals, medical diagnosis, prescriptions, or emergency medical services.
+
+⸻
+
+👨‍💻 Developer
+
+M. Krishna Koushik
+
+GitHub: MALLAJOSYULA-KRISHNA-KOWSHIK
+
+Built with the goal of making healthcare information and services more accessible through AI and voice technology.
